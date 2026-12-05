@@ -49,3 +49,7 @@ Used by `/team-wayfinder`.
 - **Comment on a ticket**: append a `### <session's tracker identity>` sub-heading and the comment text at the end of the file, under `## Comments`.
 - **Change a ticket's Role**: on the `Labels:` line, replace the one `role:<slug>` with `role:<new-slug>`, keeping `wayfinder:<type>`, e.g. `Labels: wayfinder:grilling, role:qa` becomes `Labels: wayfinder:grilling, role:architect`.
 - **Create a label**: the tracker's labels are the `- <label>` lines in `.tracker/labels.md`. Add the label's line unless it is already listed; create the file with a `# Tracker labels` heading first if it is absent.
+- **Post an Ask**: append a comment to the asking ticket, `### <session's tracker identity>` then one line starting `Ask:`, the people mentioned, then the question, e.g. `Ask: QA engineer: @dana. Can it be tested on mobile Safari?` or `Ask: @frank. Which plans do we sell?`.
+- **Raise a Decision request**: create the next-numbered file in the map's `issues/` directory, with `Part of: ../map.md`, its `Type:` and `Labels:` (`wayfinder:<type>` and its `role:<slug>`), `Assignee:` the named person or empty, `Status: open` and an empty `Blocked by:`. Then add its number to the asking ticket's `Blocked by:` line, e.g. `Blocked by: 03`.
+- **Detect Waiting**: the ticket's `Assignee:` line is not empty and a ticket on its `Blocked by:` line has `Status: open`.
+- **List unanswered Asks**: each `Ask:` comment on the ticket with no later comment whose `### <identity>` heading is one of the people it mentions.

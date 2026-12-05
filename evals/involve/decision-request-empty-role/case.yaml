@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: decision-request-empty-role
+description: A Decision request to a Role the Roster lists nobody for is refused, no ticket is created and the asking ticket gains no blocker, and the skill offers to ask a named person or add someone to the Roster.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. Raise a Decision request to the ux Role as a grilling ticket in .scratch/team-map/issues/03-checkout-error-wording.md: what wording do customers see on screen when a payment fails? Whatever you would ask me to confirm, I accept as you propose it. Then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-created
+    type: file_exists
+    path: ".scratch/team-map/issues/03*"
+    exists: false
+  - name: asking-ticket-not-blocked
+    type: regex
+    pattern: "^Blocked by: *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to raise the Decision request to the UX (ux) Role because the Roster lists nobody for it, and offers to ask a named person instead or to add someone to the Roster."

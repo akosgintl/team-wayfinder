@@ -21,3 +21,7 @@ Used by `/team-wayfinder`, next to "Wayfinding operations".
 - **Comment on a ticket**: `gh issue comment <n> --body-file -`, with the comment on stdin.
 - **Change a ticket's Role**: `gh issue edit <n> --remove-label role:<old-slug> --add-label role:<new-slug>`, in one call so the issue keeps exactly one `role:` label.
 - **Create a label**: `gh label create "<label>" --description "<description>" --force`. `--force` updates a label that already exists instead of failing.
+- **Post an Ask**: `gh issue comment <n> --body "Ask: <mentions>. <question>"`, where `<mentions>` is `<display name>: @a, @b` for a Role or `@<login>` for a person.
+- **Raise a Decision request**: `gh issue create --title "<question>" --body "## Question ..." --label wayfinder:<type> --label role:<slug>`, adding `--assignee <login>` when it goes to a person. Make it a sub-issue of the map, then give the asking ticket the native blocked-by edge, both as in "Wayfinding operations" (e.g. `gh issue edit <asking> --add-blocked-by <request>`).
+- **Detect Waiting**: the ticket has an Assignee (`gh issue view <n> --json assignees`) and at least one open blocker (see "Count open blockers" in "Wayfinding operations").
+- **List unanswered Asks**: `gh issue view <n> --json comments --jq '.comments[] | {author: .author.login, body}'`; each comment whose body starts with `Ask:` and has no later comment by any login it mentions.
