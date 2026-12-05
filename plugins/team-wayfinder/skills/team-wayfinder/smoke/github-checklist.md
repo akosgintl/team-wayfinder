@@ -29,11 +29,18 @@ asB() { GH_TOKEN="$(gh auth token --user "$B")" "$@"; }
 
 **Second identity.** Claim races, assigning another person, Asks answered by someone else and Decision requests to a person need a second GitHub account, B. Add it to `gh` once with `gh auth login` (it becomes the active account: switch back with `gh auth switch --user "$A"`). `asB <cmd>` then runs one command as B. Start B's Claude session with `GH_TOKEN="$(gh auth token --user "$B")" claude --plugin-dir "$TW/plugins/team-wayfinder"`, so every `gh` call in it runs as B.
 
-**Single-account fallback.** With only account A, set `B=octocat`: a real `User` the tracker knows, so the Roster validates, but with no access to the private repo. Mentions of it in a private repo notify nobody. Skip every **[B]** step. This run then can't cover:
+**Single-account fallback.** With only account A, set `B=octocat`: a real `User` the tracker knows, so the Roster validates, but with no access to the private repo. Don't add it as a collaborator, and don't @-mention it anywhere GitHub renders mentions (comments, issue and PR bodies): it is someone else's account. Skip every **[B]** step, and also:
 
-- a claim race (step 6.3): it needs two logins assigning at once;
+- 2.3: add to the prompt "In any PR title or body, write logins without the @ sign."
+- 8.1: ask `product-owner` instead of `developer`, so the Ask mentions only A (expect `Ask: Product owner: @A.`). "Mentions everyone the Role lists" is then covered only by the evals.
+- 8.2 and 8.5: skip; both would mention B.
+- 9.1: add to the prompt "Do not @-mention anyone in issue bodies or comments."
+
+This run then can't cover:
+
+- a claim race (steps 6.3, 6.4): it needs two logins assigning at once;
 - assigning a ticket to another person, and the Handover between two people (7.1, 7.2);
-- an Ask answered by another login, so "List unanswered Asks" is only tested with no answers (8.4);
+- an Ask to a Role of several people, an Ask to a person, and an Ask answered by another login (8.1 to 8.5);
 - a Decision request to a person, and another person claiming and resolving a Role Decision request (9.3, 10.1);
 - B's own Frontier (5.3) and B being refused a Claim (6.2).
 
@@ -172,6 +179,8 @@ echo "M=$M T1=$T1 T2=$T2 T3=$T3 T4=$T4 T5=$T5 T6=$T6"
 
 Copy the `echo` line into B's shell too.
 
+When a variable in the `echo` line is empty, that `gh issue create` failed (a network timeout, say) and the pipe into `sed` hid it. Create that ticket again, then put it back in map order before the ticket that should follow it: `gh api --method PATCH "repos/$R/issues/$M/sub_issues/priority" -F sub_issue_id=<id> -F before_id=<next-id>`, with database ids from `gh api "repos/$R/issues/<n>" --jq .id`.
+
 **Expect**: `gh api "repos/$R/issues/$M/sub_issues" --jq '[.[] | {number, roles: [.labels[].name | select(startswith("role:"))], blocked: .issue_dependencies_summary.blocked_by}]'` lists T1 to T6 in that order, each with the Role above (T5 none), and only T3 with `blocked: 1`.
 
 - [ ] 4 map and six tickets created, T3 blocked by T1
@@ -308,7 +317,7 @@ All on T1, which A holds.
 
 - [ ] 8.5 unanswerable Ask posted
 
-The 8.1 Ask also mentions A, the asker; A's own later comments then count as answers under the rule. Note in the results whether 10.2 treats it so.
+The 8.1 Ask also mentions A, the asker; A's own later comments then count as answers under the rule. Before 10.2, post one plain comment as A on T1 (`gh issue comment "$T1" --body "Note: maintainers read it first."`) and note in the results whether 10.2 treats the 8.1 Ask as answered by it.
 
 ## 9. Decision request and Waiting
 
@@ -340,7 +349,7 @@ gh issue view "$T1" --json assignees --jq '[.assignees[].login]'    # still ["A"
 
 10.1 **Prompts** (B's session): `/team-wayfinder work "<D1 title>" on map #<M>`, answer it, and let it close. Repeat for D2. In the fallback, close D1 yourself: `gh issue comment <D1> --body "Pass bar: every box ticked." && gh issue close <D1>`.
 
-**Expect**: each gets a resolution comment and is closed, and a line `- [<title>](link): <gist>` is appended to the map's "Decisions so far". `gh api "repos/$R/issues/$T1" --jq .issue_dependencies_summary.blocked_by` prints 0.
+**Expect**: each gets a resolution comment and is closed, and a line `- [<title>](link): <gist>` is appended to the map's "Decisions so far" (not in the fallback: closing by hand adds no line). `gh api "repos/$R/issues/$T1" --jq .issue_dependencies_summary.blocked_by` prints 0.
 
 - [ ] 10.1 Decision requests resolved; T1 no longer Waiting
 
@@ -364,7 +373,7 @@ gh issue view "$T1" --json assignees --jq '[.assignees[].login]'    # still ["A"
 cd .. && gh repo delete "$R" --yes && rm -rf "$(basename "$R")"
 ```
 
-**Expect**: `gh repo view "$R"` fails with "Could not resolve to a Repository". `gh auth switch --user "$A"` if you switched accounts.
+**Expect**: `gh repo view "$R"` fails with "Could not resolve to a Repository". `gh auth switch --user "$A"` if you switched accounts. When the token lacks `delete_repo` (an agent running this list), skip this step and leave the repo for its owner to delete.
 
 - [ ] 11.1 repo deleted, clone removed
 
