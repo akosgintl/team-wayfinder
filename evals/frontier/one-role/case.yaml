@@ -1,0 +1,42 @@
+schema_version: "1.1"
+name: one-role
+description: Someone who fills one Role, working a map without naming a ticket, claims that Role's first unblocked, unassigned ticket and no other.
+tags: [frontier]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Claim the next ticket, say which one it is, then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: claimed-first-qa-ticket
+    type: regex
+    pattern: "^Assignee: *@dana *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/04-checkout-test-data.md}
+  - name: other-role-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: blocked-qa-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/02-checkout-acceptance-bar.md}
+  - name: developer-ticket-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-integration.md}
+  - name: second-qa-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/05-checkout-regression-risk.md}
