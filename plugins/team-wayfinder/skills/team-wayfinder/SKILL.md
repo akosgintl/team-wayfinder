@@ -75,6 +75,10 @@ A session **claims** a ticket by assigning it to the dev driving the map, **firs
 
 Blocking uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
+A ticket's **Role** is its one `role:<slug>` label. A ticket with no `role:` label, more than one, or one whose slug isn't in the catalogue has a **bad label**: it stays on no one's Frontier until someone fixes its labels. A bad label never stops the Session; only a broken Roster does.
+
+A person's **Frontier** is the part of the frontier whose Role they fill according to the Roster (any of them, if they fill several), in map order. They see the whole frontier but take only from their own Frontier. "Team wayfinding operations" says how to read it.
+
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
 
 ## Ticket Types
@@ -157,9 +161,28 @@ User invokes with a loose idea.
 User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
 
 1. Load the **map**: the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise take the first frontier ticket in order. **Claim it**: assign it to yourself before any work.
+2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it**: assign it to yourself before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
+
+## Change the Role catalogue or Roster
+
+When the user asks to add, rename, describe or remove a Role, or to add or remove people in the Roster, run these steps instead of a mode. This is not a Session: skip Session start, and leave every map and ticket as it is. People may also edit `docs/agents/roles.md` and `docs/agents/roster.md` by hand under the repo's own rules; these steps add no permission check of their own.
+
+1. **Read both files** as they are now. A **Base Role** is one from the Preset that the catalogue's `Preset:` line names (the default Preset is [presets/default.md](presets/default.md)); every other Role is **team-added**. The repo has one catalogue, shared by every map.
+2. **Check the change against every rule below.** When it breaks one, **refuse**: change no file, and name the rule and the Role or person it hit. When a change has several parts, refuse the whole of it.
+
+   Role catalogue:
+   - A Base Role stays in the catalogue. A team with nobody for it leaves it unfilled in the Roster.
+   - A Base Role's slug never changes. Its display name may be renamed and its "Answers for" extended, keeping what it means.
+   - A team may add a Role: a new row with an unused slug, a display name and a one-line "Answers for".
+   - Removing a team-added Role takes its Roster section with it. Before removing it, run "List a Role's open tickets". When it has any, **warn** first: name each ticket, say it should move to another Role, and remove the Role only after the user confirms (a confirmation the user already gave in this request counts).
+   - Changing a team-added Role's slug is removing that Role and adding a new one: apply both rules.
+
+   Roster:
+   - Each section lists at least one person, and a section, once it exists, stays: the Role has been filled. Removing a Role's last person is refused unless the user names a replacement, who then fills it. A section leaves only with its team-added Role.
+   - A person added must be a user the tracker knows ("Check that a user exists"), and a new section uses a slug from the catalogue, in catalogue order.
+3. **Save the change** with "Save a change to the Role catalogue or Roster", then report what changed in one line per file.
