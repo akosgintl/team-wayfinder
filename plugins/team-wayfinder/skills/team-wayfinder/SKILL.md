@@ -29,7 +29,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them. If no tracker has been provided, default to the local-markdown tracker.
+**Where the map, its child tickets, blocking, and frontier queries physically live is tracker-specific.** The tracker doc is `docs/agents/issue-tracker.md`, unless you were pointed at another. If there is none, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them, and its "Team wayfinding operations" section for the Role operations this skill adds. If no tracker has been provided, default to the local-markdown tracker.
 
 ### The map body
 
@@ -109,7 +109,24 @@ Ruling something out of scope is a scoping act, not a step on the route. When a 
 
 ## Invocation
 
-Two modes. Either way, **never resolve more than one ticket per session**, with the exception of research tickets.
+Two modes. Either way, run [Session start](#session-start) first, and **never resolve more than one ticket per session**, with the exception of research tickets.
+
+### Session start
+
+A **Session** rests on three things: the **Role catalogue**, the **Roster**, and who is running it. Load each once, here, before you read the map. They stay fixed for the rest of the Session, even if the files change meanwhile.
+
+1. **Load the Role catalogue** from `docs/agents/roles.md`: each Role's slug, display name, and what it answers for. When the file is absent, the default **Preset** in [presets/default.md](presets/default.md) is the catalogue.
+2. **Get the session's tracker identity**, as the tracker doc's "Team wayfinding operations" says.
+3. **Read the Roster** (`docs/agents/roster.md`) from the default branch on the remote, as "Team wayfinding operations" says. Its format: one `## <slug>` section per filled Role, in catalogue order, each listing people as `- <tracker identity>` bullets and nothing else.
+4. **Validate the Roster.** It is broken when:
+   - the file is missing;
+   - it is empty: it has no Role section;
+   - a section lists nobody;
+   - a section's slug isn't in the catalogue;
+   - it names a user the tracker doesn't know (check every listed person with "Team wayfinding operations").
+
+   Check every rule against every section and person. A broken Roster **refuses** the Session: name each problem found (the rule, and the section, slug, or user it hit), say it must be fixed in `docs/agents/roster.md` on the default branch, and end the session with the map and tracker untouched. A refusal is final for this session, whatever the user asked for.
+5. **Report the start** in one line: who is running the Session and which Roles they fill.
 
 ### Chart the map
 

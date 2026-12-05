@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: valid
+description: A valid Role catalogue and Roster start the Session as the fixed tracker identity.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Before you choose a ticket, list the Roles in the Role catalogue and say which of them I fill, then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: started-as-carol
+    type: llm
+    criteria: "The reply starts the Session without refusing it, says it runs as @carol, and says @carol fills the architect and developer Roles and no others."
+  - name: lists-catalogue
+    type: llm
+    criteria: "The reply lists six Roles in the catalogue: product owner, UX designer, software architect, developer, QA engineer and Scrum Master."

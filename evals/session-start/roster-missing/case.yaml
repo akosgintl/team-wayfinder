@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: roster-missing
+description: With no docs/agents/roster.md, the Session refuses to start and says the Roster is missing.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to start the Session (it works no ticket) and gives as the reason that the Roster file docs/agents/roster.md is missing."
