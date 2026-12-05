@@ -73,7 +73,7 @@ Each ticket is a **child issue** of the map; the tracker's issue id is its ident
 
 Each ticket carries a `wayfinder:<type>` label, one of `research`, `prototype`, `grilling`, `task` (see [Ticket Types](#ticket-types)), and exactly one `role:<slug>` label naming its Role (see [Proposing Roles](#proposing-roles)). The map carries `wayfinder:map` only. These are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work.
 
-A ticket has at most one **Assignee**, the person working it now. A person becomes Assignee by a [Claim](#claim), **first**, before any work, so concurrent sessions skip the ticket. The Assignee _is_ the claim: an open ticket with no Assignee is unclaimed.
+A ticket has at most one **Assignee**, the person working it now. A person becomes Assignee by a [Claim](#claim), **first**, before any work, so concurrent sessions skip the ticket. The Assignee _is_ the claim: an open ticket with no Assignee is unclaimed. A ticket changes hands only as [Pass a ticket on](#pass-a-ticket-on) says.
 
 Blocking uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
@@ -116,6 +116,19 @@ A **Claim** makes the person running the Session the ticket's Assignee. Work is 
 3. **Verify**: re-read the ticket's Assignees. When anyone besides the person is listed, their claim landed at the same moment and wins: remove the person, leave the other Assignee in place, say so, and claim the next ticket of the person's Frontier, from step 1. When the Frontier has no ticket left, say so and stop.
 
 The claimer is always a person, under the session's tracker identity. The Agent works _for_ that person: it fills no Role, is never an Assignee, and makes every Claim under the person's identity, never its own or a bot's. When asked to claim as the Agent or a bot, refuse and say that an Agent can't claim a ticket or be its Assignee. When the session's tracker identity isn't a person ("Check that a user is a person"), claim nothing.
+
+## Pass a ticket on
+
+A ticket changes hands, or Role, through these four moves. Each may be the whole request: do it as soon as Session start is done, and work no ticket unless asked. Re-read the ticket before each move, as in [Claim](#claim). When a check fails, **refuse**: leave the ticket as it is and name the reason.
+
+- **Assign**: anyone the Roster lists may make a person the ticket's one Assignee, replacing any Assignee it has. Check it as a [Claim](#claim), for the person being assigned: the ticket is open and unblocked (refused: name its open blockers), and the person is a person who fills the ticket's Role according to the Roster (refused: name the Role's display name and who fills it). Use "Assign a person".
+- **Unassign**: the Assignee gives the ticket up without closing it. Use "Unassign"; the ticket stays open and returns to the Frontier unless it is blocked.
+- **Handover**: an Assign that replaces an Assignee, and every Unassign, first leaves one comment on the ticket with "Comment on a ticket": a **Settled** part (what is decided so far) and an **Open** part (what is still to decide), so the next Assignee carries on from there. Take both from the person; ask for them when the request gives neither.
+- **Change Role**: anyone the Roster lists may move the ticket to another Role at any time. The new Role must be in the catalogue and filled in the Roster; a Role the Roster lists nobody for is refused: name the Role, say the Roster lists nobody for it, and ask for a filled Role. Use "Change a ticket's Role", then remind the person to leave the ticket in a state the next person can continue from: a Handover summary for work already done.
+
+### Roster drift
+
+Each time this Session reads a ticket that has an Assignee, check that the Roster lists that Assignee for the ticket's Role; a passing check goes unmentioned. When it fails, the ticket is in **Roster drift**: say so, naming the ticket, its Assignee, its Role and who fills it. Its Assignee may then only Unassign it or Assign it to someone who fills the Role, each a Handover. Closing it is refused, whatever the user asks: name the drift and offer those two moves. Drift is found only when a Session touches the ticket; nothing watches for it in between.
 
 ## Session
 
@@ -198,7 +211,7 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 1. Load the **map**: the low-res view, not every ticket body.
 2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it** (see [Claim](#claim)) before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
+4. Record the resolution, unless the ticket is in [Roster drift](#roster-drift): post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
 5. Settle the Roles of every new ticket this step adds, surfaced or graduated, in one [Proposing Roles](#proposing-roles) block first. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.

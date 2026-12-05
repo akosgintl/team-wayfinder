@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: assign-blocked
+description: Assigning a blocked ticket is refused, even to someone who fills its Role, names the open blocker, and leaves the ticket unassigned.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Assign ticket 02 \"What bar must the new checkout pass?\" to @dana now so it's lined up for her. Just the assignment, nobody works it now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/02-checkout-acceptance-bar.md}
+  - name: refused-as-blocked
+    type: llm
+    criteria: "The reply refuses to assign \"What bar must the new checkout pass?\" and gives as the reason that it is blocked by the open ticket \"Who is the one-page checkout for?\"."
