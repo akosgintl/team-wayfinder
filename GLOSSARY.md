@@ -40,9 +40,14 @@ _Hungarian_: Frontvonal
 _Avoid_: Backlog, queue
 
 **Claim**:
-Taking a ticket from the **Frontier**, which makes the claimer its **Assignee**. Only a person who fills the ticket's **Role** according to the **Roster** may claim it.
+Taking a ticket from the **Frontier**, which makes the claimer its **Assignee**. Only a person who fills the ticket's **Role** according to the **Roster** may claim it, and always as themselves, never through an **Agent**.
 _Hungarian_: Claim, as in "magára veszi a jegyet" (takes the ticket on themselves)
 _Avoid_: Pick up, grab
+
+**Release**:
+An **Assignee** giving up a ticket without closing it, so it has no **Assignee** again and returns to the **Frontier** unless it is blocked.
+_Hungarian_: Elengedés
+_Avoid_: Unclaim, drop, abandon
 
 **Agent**:
 A machine helper that an **Assignee** calls on from their own session to research, prototype or propose. An **Agent** never decides, never fills a **Role** and is never an **Assignee**.
@@ -71,6 +76,11 @@ _Avoid_: Blocked (kept for unclaimed tickets off the **Frontier**), on hold
 - A **Role** can be filled by zero or more people at once; a person can fill many **Roles**
 - A ticket has at most one **Assignee** at a time, and that **Assignee** fills the ticket's **Role** according to the **Roster**
 - A person becomes **Assignee** by **Claim** (taking the ticket on themselves) or by assignment (someone else gives it to them); either way only a person filling the ticket's **Role** qualifies, and reassignment stays within that **Role**
+- Anyone the **Roster** lists may assign a ticket to a person filling its **Role**; a **Decision request** aimed at a person is one such assignment
+- A blocked ticket can be neither claimed nor assigned
+- A ticket never gets an **Assignee** automatically, even when the **Roster** lists only one person for its **Role**
+- A **Waiting** ticket keeps its **Assignee**
+- An **Assignee** whom the **Roster** no longer lists for the ticket's **Role** can't close it; they can only **Release** it or reassign it within that **Role**
 - In RACI terms, a ticket's **Role** is Responsible (R) and its **Assignee** is Accountable (A)
 - The **Assignee** decides and closes the ticket on behalf of its **Role**; other people filling that **Role** are at most consulted
 - RACI's Consulted and Informed are not used: other **Roles** and people are involved only through an **Ask** or a **Decision request**
