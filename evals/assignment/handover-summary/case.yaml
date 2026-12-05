@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: handover-summary
+description: A Handover to another person in the ticket's Role makes them the only Assignee and leaves a comment on the ticket saying what is settled and what is still open.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. I'm moving to another project, so hand ticket 03 \"How does checkout retry a failed payment?\" over to @carol. We settled that a failed call is retried with exponential backoff. Still open: the maximum number of retries before the customer sees an error. Do the handover only; nobody works the ticket now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: carol-sole-assignee
+    type: regex
+    pattern: "^Assignee: *@carol *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-payment-retries.md}
+  - name: summary-names-settled
+    type: regex
+    pattern: "## Comments[\\s\\S]*[Ss]ettled[\\s\\S]*backoff"
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-payment-retries.md}
+  - name: summary-names-open
+    type: regex
+    pattern: "## Comments[\\s\\S]*[Oo]pen[\\s\\S]*(maximum|max)"
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-payment-retries.md}
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-payment-retries.md}

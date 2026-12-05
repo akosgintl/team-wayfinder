@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: assign-outside-role
+description: Assigning a ticket to someone who doesn't fill its Role is refused, names the Role and who fills it, and leaves the ticket unassigned.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Assign ticket 01 \"Who is the one-page checkout for?\" to @bob; he has time this week. Just the assignment, nobody works it now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-role
+    type: llm
+    criteria: "The reply refuses to assign \"Who is the one-page checkout for?\" to @bob and gives as the reason that @bob doesn't fill its product owner Role."

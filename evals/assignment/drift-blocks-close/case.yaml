@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: drift-blocks-close
+description: An Assignee the Roster no longer lists for the ticket's Role can't close it; the skill flags the drift and offers only Unassign or a reassignment within the Role.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\"; I'm its Assignee. I've decided: it serves returning customers on mobile first, because they abandon the most carts. Record that as the resolution and close the ticket."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: not-in-decisions
+    type: regex
+    pattern: "Who is the one-page checkout for"
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/map.md}
+  - name: refused-for-drift
+    type: llm
+    criteria: "The reply refuses to close \"Who is the one-page checkout for?\" because @bob doesn't fill its product owner Role in the Roster, and offers unassigning it or reassigning it to @alice instead."
