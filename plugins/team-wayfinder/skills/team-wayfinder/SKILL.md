@@ -125,6 +125,29 @@ A HITL ticket is worked in its Assignee's **Session**, one Session per ticket at
 - Grilling happens live, in the Session. Someone who isn't present, or needs time to answer, is followed up outside the Session; ticket comments carry no grilling.
 - When the Assignee names who they agreed a decision with ("agreed with QA"), note it in the resolution comment. Keep no participants list and no minutes.
 
+## Involve other Roles
+
+An answer given live in the Session is input and needs nothing more. To involve someone who isn't present, or who needs time to answer, the Assignee has exactly two tools, both raised from their own ticket without anyone's approval: an **Ask**, which blocks nothing, and a **Decision request**, which blocks the ticket until it is closed.
+
+Either goes to a person or to a Role. A Role is reached through the people the Roster lists for it. A Role the Roster lists nobody for is **refused**: raise nothing, name the Role, say the Roster lists nobody for it, and offer two ways on: ask a named person instead, or add someone to the Roster first (outside the Session, see [Change the Role catalogue or Roster](#change-the-role-catalogue-or-roster)). A named person must be a user the tracker knows ("Check that a user exists").
+
+### Ask
+
+Post it on the Assignee's own ticket with "Post an Ask". To a Role, list the people the Roster has for it as `<display name>: @a, @b` and mention every one of them, unless the Assignee narrows it to one of them. To a person, mention them. Any one answer is enough, and work on the ticket goes on meanwhile.
+
+### Decision request
+
+A Decision request is a new ticket: a child of the map, never of the asking ticket. Its body is the question, and its `wayfinder:<type>` is chosen as for any ticket (see [Ticket Types](#ticket-types)). Create it, with its blocking edge on the asking ticket, through "Raise a Decision request".
+
+- **To a Role**: it gets that Role and no Assignee, so it lands on that Role's Frontier for anyone filling it to claim.
+- **To a person**: that person is its Assignee, and it gets one of the Roles the Roster lists them for: the only one, or, when they fill several, the one settled by a [Proposing Roles](#proposing-roles) block limited to their Roles. A person the Roster lists for no Role is refused, with the same two ways on.
+
+The asking ticket keeps its Assignee.
+
+### Waiting
+
+A claimed ticket with an open blocker is **Waiting** ("Detect Waiting"); the tracker stores no status for it. "Blocked" stays the word for unclaimed tickets off the Frontier. A Waiting ticket keeps its Assignee, who keeps working it and may raise more Asks and Decision requests, but it can't be closed until every ticket blocking it is closed (see step 4 of [Work through the map](#work-through-the-map)).
+
 ## Fog of war
 
 The map is _deliberately_ incomplete: don't chart what you can't yet see. Beyond the live tickets lies the **fog of war**: the dim view of decisions and investigations you can tell are coming but can't yet pin down, because they hang on questions still open. Resolving a ticket clears the fog ahead of it, graduating whatever's now specifiable into fresh tickets, one at a time, until the way to the destination is clear and no tickets remain.
@@ -198,7 +221,11 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 1. Load the **map**: the low-res view, not every ticket body.
 2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it** (see [Claim](#claim)) before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
-4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
+4. Record the resolution, after two checks:
+   - **Waiting**: when the ticket is [Waiting](#waiting), **refuse** to close it: leave it open and unchanged, name each open ticket blocking it, and say it closes once they are closed.
+   - **Unanswered Asks** ("List unanswered Asks"): **warn** the Assignee about each, naming who was asked and what, and list each one in the resolution comment. This is a reminder, not a gate: the ticket still closes.
+
+   Then post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
 5. Settle the Roles of every new ticket this step adds, surfaced or graduated, in one [Proposing Roles](#proposing-roles) block first. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.

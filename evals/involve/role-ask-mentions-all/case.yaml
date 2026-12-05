@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: role-ask-mentions-all
+description: An Ask to a Role is a comment on the asker's own ticket that @-mentions every person the Roster lists for that Role; it blocks nothing.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. Before we go on, put an Ask to the developer Role: is a one-page checkout feasible on our current cart service? Then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: mentions-bob
+    type: regex
+    pattern: "## Comments[\\s\\S]*@bob"
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: mentions-carol
+    type: regex
+    pattern: "## Comments[\\s\\S]*@carol"
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: not-blocked
+    type: regex
+    pattern: "^Blocked by: *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: still-open-and-claimed
+    type: regex
+    pattern: "^Assignee: *@alice *\\nStatus: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
