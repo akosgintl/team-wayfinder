@@ -45,6 +45,10 @@ Codex has no plugin dependencies, so install by hand:
 
 Nothing team-specific is enforced on Codex; it works at a basic level.
 
+## Evals
+
+The skill's rules are tested by `claude plugin eval` scenarios in [`evals/`](evals/README.md), at the repo root next to the plugin rather than inside it, because an eval case can't load a plugin directory that contains the case. Run `scripts/vendor-mattpocock-skills.sh` once, then `scripts/run-evals.sh`.
+
 ## Syncing with upstream
 
 Syncing is manual and done when you choose to:
