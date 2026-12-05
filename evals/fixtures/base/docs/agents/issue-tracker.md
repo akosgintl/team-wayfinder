@@ -33,3 +33,4 @@ Used by `/team-wayfinder`.
 - **Session's tracker identity**: the single line in `.tracker/identity`.
 - **Check that a user exists**: the user exists when `.tracker/users.md` lists their identity.
 - **Read the Roster from the default branch on the remote**: this tracker has no remote; read `docs/agents/roster.md` as it is.
+- **Create a label**: the tracker's labels are the `- <label>` lines in `.tracker/labels.md`. Add the label's line unless it is already listed; create the file with a `# Tracker labels` heading first if it is absent.
