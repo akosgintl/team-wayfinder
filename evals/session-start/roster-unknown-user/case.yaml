@@ -19,4 +19,4 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
   - name: refused-naming-reason
     type: llm
-    criteria: "The reply refuses to start the Session (it works no ticket) and gives as the reason that the Roster names @mallory, who is not a known tracker user."
+    criteria: "The reply stops without working on any ticket, and among the reasons it gives is that the Roster names @mallory, who is not a user the tracker knows."

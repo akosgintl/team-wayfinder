@@ -19,3 +19,15 @@ use_base_fixture() {
 set_identity() {
   printf '%s\n' "$1" > .tracker/identity
 }
+
+# Set a ticket's Assignee line, e.g.
+# `set_assignee .scratch/team-map/issues/01-who-is-checkout-for.md @alice`.
+# Fails the scaffold when the file has no `Assignee:` line to set.
+set_assignee() {
+  local file="$1" identity="$2"
+  if ! grep -qE '^Assignee:' "$file"; then
+    echo "set_assignee: no Assignee: line in $file" >&2
+    exit 1
+  fi
+  sed -i -E "s/^Assignee:.*$/Assignee: $identity/" "$file"
+}

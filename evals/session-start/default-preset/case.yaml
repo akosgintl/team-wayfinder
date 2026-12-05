@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: default-preset
-description: With no docs/agents/roles.md, the default Preset is the Role catalogue and the Session starts.
+description: With no docs/agents/roles.md, the default Preset is the Role catalogue and the run starts.
 tags: [session-start]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
@@ -19,7 +19,7 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
   - name: default-preset-roles
     type: llm
-    criteria: "The reply starts the Session without refusing it and lists exactly five Roles in the catalogue: product owner, UX designer, software architect, developer and QA engineer."
+    criteria: "The reply lists exactly five Roles in the catalogue, namely product owner, UX designer, software architect, developer and QA engineer (slugs or display names both count), and no Scrum Master."
   - name: started-as-alice
     type: llm
-    criteria: "The reply says the Session runs as @alice, who fills the product owner Role."
+    criteria: "The reply names @alice as the user, and says @alice fills the product owner Role."

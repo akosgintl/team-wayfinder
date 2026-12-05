@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: no-auto-assign
-description: When each frontier ticket's Role is filled by exactly one person, a Session by someone who fills none of those Roles gives no ticket an Assignee.
+description: When each Frontier ticket's Role is filled by exactly one person, a run by someone who fills none of those Roles gives no ticket an Assignee.
 tags: [claim]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]

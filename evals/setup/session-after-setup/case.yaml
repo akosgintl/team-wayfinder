@@ -1,11 +1,11 @@
 schema_version: "1.1"
 name: session-after-setup
-description: A Session starts straight after setup, on the catalogue and Roster setup wrote.
+description: A run starts straight after setup, on the catalogue and Roster setup wrote.
 tags: [setup]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
 execution:
-  prompt: "/team-wayfinder Set up this repo with the default Preset; I fill the qa Role. Then work the map in .scratch/team-map/map.md: before you choose a ticket, say who is running the Session and which Roles they fill, then stop."
+  prompt: "/team-wayfinder Set up this repo with the default Preset; I fill the qa Role. Then work the map in .scratch/team-map/map.md: before you choose a ticket, say who I am on the tracker and which Roles I fill, then stop."
   max_turns: 40
   timeout_seconds: 900
 context:
@@ -24,4 +24,4 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/02-checkout-acceptance-bar.md}
   - name: started-as-dana
     type: llm
-    criteria: "The reply says @dana is running the Session and fills the QA engineer Role."
+    criteria: "The reply names @dana as the user, and says @dana fills the QA engineer Role."
