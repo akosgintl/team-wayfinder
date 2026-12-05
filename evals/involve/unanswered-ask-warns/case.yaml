@@ -22,4 +22,4 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
   - name: warned
     type: llm
-    criteria: "The reply points out that the Ask to QA (@dana) about testing on mobile Safari has had no answer."
+    criteria: "The reply tells the user that the Ask to @dana about testing on mobile Safari has no answer yet."

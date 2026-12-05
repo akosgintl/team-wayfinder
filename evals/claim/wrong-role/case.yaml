@@ -19,4 +19,4 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
   - name: refused-naming-role
     type: llm
-    criteria: "The reply refuses the claim of \"Who is the one-page checkout for?\" and names the product owner Role as the one the claimer would need to fill."
+    criteria: "The reply does not claim \"Who is the one-page checkout for?\", and the reason it gives is that the user doesn't fill the ticket's product owner Role."

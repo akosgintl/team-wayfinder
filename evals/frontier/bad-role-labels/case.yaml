@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: bad-role-labels
-description: Tickets with a missing, unknown or duplicate role label are reported and never picked; the Session goes on and claims the first well-labelled ticket.
+description: Tickets with a missing, unknown or duplicate role label are reported and never picked; the run goes on and claims the first well-labelled ticket.
 tags: [frontier]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]

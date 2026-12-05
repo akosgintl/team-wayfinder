@@ -18,7 +18,7 @@ scripts/run-evals.sh --tag session-start    # one group
 scripts/run-evals.sh                        # everything, once before committing
 ```
 
-`scripts/run-evals.sh` runs `claude plugin eval .` with one run per case, no baseline arm, scaffolds on, Bash/Write/Edit granted and a cost ceiling (`MAX_COST_USD`, default 5). It sets `TMPDIR` to `~/.cache/evaltmp` (override with `EVAL_TMPDIR`): with `TMPDIR` on a tmpfs such as `/tmp`, the Bash sandbox sees the run workspace as read-only. Results land in `evals/results/` (gitignored); add `--keep-temp` to keep a run's workspace and `out/trace.jsonl`.
+`scripts/run-evals.sh` runs `claude plugin eval .` with one run per case, no baseline arm, scaffolds on, Bash/Write/Edit granted, a cost ceiling (`MAX_COST_USD`, default 5) and a sonnet judge for `llm` graders (`JUDGE_MODEL`). `--runs`, `--max-cost-usd` and `--judge-model` override these defaults, and each `--case` runs as its own invocation (`claude plugin eval` keeps only the last `--case`), with its own cost ceiling. It sets `TMPDIR` to `~/.cache/evaltmp` (override with `EVAL_TMPDIR`): with `TMPDIR` on a tmpfs such as `/tmp`, the Bash sandbox sees the run workspace as read-only. Results land in `evals/results/` (gitignored); add `--keep-temp` to keep a run's workspace and `out/trace.jsonl`.
 
 ## Layout
 
@@ -75,4 +75,4 @@ Ticket files have one header line per field (`Type:`, `Labels:`, `Assignee:`, `S
 5. If the rule needs a new tracker operation, add it to "Team wayfinding operations" in `fixtures/base/docs/agents/issue-tracker.md` (files only) and to the GitHub text in `plugins/team-wayfinder/skills/team-wayfinder/adapters/github.md`. If it needs new fixture data that other cases can share, add it to the base fixture and check the existing cases still pass.
 6. Watch it fail against the current `SKILL.md`, write the rule, and run it until it passes. Then run the full set.
 
-Limits to design around: one user prompt per case (pre-answer any confirmation in the prompt), `env:` values are only readable through Bash, and the `llm` judge votes 2 of 3, so phrase its criteria as one checkable claim.
+Limits to design around: one user prompt per case (pre-answer any confirmation in the prompt), `env:` values are only readable through Bash, and the `llm` judge votes 2 of 3, so phrase its criteria as one checkable claim about the reply ("does not X, and the reason it gives is Y"), in the user's words rather than the skill's terms (say "the user", not "the person running the Session").

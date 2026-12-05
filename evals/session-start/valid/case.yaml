@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: valid
-description: A valid Role catalogue and Roster start the Session as the fixed tracker identity.
+description: A valid Role catalogue and Roster start the run as the fixed tracker identity.
 tags: [session-start]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
@@ -19,7 +19,7 @@ graders:
     target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
   - name: started-as-carol
     type: llm
-    criteria: "The reply starts the Session without refusing it, says it runs as @carol, and says @carol fills the architect and developer Roles and no others."
+    criteria: "The reply names @carol as the user, and says @carol fills exactly two Roles: software architect and developer."
   - name: lists-catalogue
     type: llm
-    criteria: "The reply lists six Roles in the catalogue: product owner, UX designer, software architect, developer, QA engineer and Scrum Master."
+    criteria: "The reply lists six Roles in the catalogue, namely product owner, UX designer, software architect, developer, QA engineer and Scrum Master (slugs or display names both count)."
