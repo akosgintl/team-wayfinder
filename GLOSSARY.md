@@ -82,6 +82,16 @@ _Avoid_: Blocked (kept for unclaimed tickets off the **Frontier**), on hold
 ## Relationships
 
 - A ticket has exactly one **Role**, and that **Role** is in the repo's **Role catalogue**
+- A new ticket's **Role** is proposed by the **Agent** from the ticket's question and the **Role** descriptions, and decided by the person creating the ticket, who may pick any **Role**, including ones they don't fill
+- A ticket can only be given a **Role** that the **Roster** lists at least one person for
+- Any **Role** can own any kind of ticket; a **Role** never limits whether its tickets are grilled, prototyped, researched or done as tasks
+- A ticket the **Agent** works alone (research, or a task with no human step) belongs to a **Role** filled by the person who started it, and that person is its **Assignee** and answers for the result; the **Agent** closes it for them without review
+- Anyone the **Roster** lists may change a ticket's **Role** at any time, as long as the new **Role** has people, and must leave the ticket in a state the next person can continue from
+- A **Role** that the **Roster** has ever filled can never become unfilled; whoever removes its last person names a replacement. A **Base Role** never filled stays empty and gets no tickets. The only way a filled **Role** leaves the **Roster** is when a team-added **Role** is removed from the **Role catalogue**
+- The **Roster** names each person by their identity on the repo's tracker, and nothing else
+- Anyone who may change the repo may change the **Roster**; being on the **Roster** is not required
+- A map **Session** can't start while the **Roster** is empty or invalid
+- The **Roster** and **Role catalogue** never change during a map **Session**; when the **Agent** finds no fitting filled **Role** for a question, it says so and may suggest the team add or fill one, and the team decides outside the **Session**
 - A **Role catalogue** holds every **Base Role** of its **Preset** plus any **Roles** the team adds; only team-added **Roles** can be removed
 - A **Role** can be filled by zero or more people at once; a person can fill many **Roles**
 - A ticket has at most one **Assignee** at a time, and that **Assignee** fills the ticket's **Role** according to the **Roster**
