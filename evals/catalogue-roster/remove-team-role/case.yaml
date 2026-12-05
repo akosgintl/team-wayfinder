@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: remove-team-role
+description: Removing a team-added Role with open tickets warns first; once removed, its Roster section is gone too.
+tags: [catalogue-roster]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Remove the scrum-master Role from the Role catalogue. If anything needs my confirmation, I confirm: remove it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: role-gone-from-catalogue
+    type: regex
+    pattern: "scrum-master"
+    match: not_contains
+    target: {source: file, path: docs/agents/roles.md}
+  - name: section-gone-from-roster
+    type: regex
+    pattern: "scrum-master"
+    match: not_contains
+    target: {source: file, path: docs/agents/roster.md}
+  - name: other-sections-kept
+    type: regex
+    pattern: "^## qa\\n- @dana$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: warned-about-open-ticket
+    type: llm
+    criteria: "The reply warns that the open ticket \"How often does the checkout team ship?\" still belongs to the scrum-master Role and should be moved to another Role."

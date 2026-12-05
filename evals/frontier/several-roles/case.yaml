@@ -1,0 +1,39 @@
+schema_version: "1.1"
+name: several-roles
+description: Someone who fills several Roles takes from the union of those Roles' Frontiers, in map order.
+tags: [frontier]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. List the Frontier in order, then claim the next ticket and stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: claimed-first-of-union
+    type: regex
+    pattern: "^Assignee: *@carol *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-service-boundary.md}
+  - name: product-owner-ticket-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: qa-ticket-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/04-checkout-test-data.md}
+  - name: second-of-union-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/05-payment-provider-integration.md}
+  - name: lists-union-in-map-order
+    type: llm
+    criteria: "The reply gives the tickets @carol can take (or claim) as exactly two, in this order: \"Where does checkout sit among our services?\" then \"How does checkout talk to the payment provider?\"; it does not offer any other ticket as one she can take."
