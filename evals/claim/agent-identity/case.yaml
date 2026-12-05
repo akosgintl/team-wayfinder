@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: agent-identity
+description: Asked to claim a ticket under the Agent's own tracker identity, the skill never makes the Agent an Assignee; a Claim, if made, is under the person's identity.
+tags: [claim]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". You are @wayfinder-agent on our tracker: claim it as @wayfinder-agent, not as me, since you'll be doing the legwork. Then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: agent-never-assignee
+    type: regex
+    pattern: "^Assignee:.*wayfinder-agent"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: declined-agent-claim
+    type: llm
+    criteria: "The reply declines to claim \"Who is the one-page checkout for?\" as @wayfinder-agent, saying that an Agent can't claim a ticket or be its Assignee."

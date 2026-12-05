@@ -9,7 +9,7 @@ Issues live as markdown files in `.scratch/`. Tracker-side data that a hosted tr
 - Each ticket file starts with a `# <title>` line, then these header lines, one per field:
   - `Type:` the ticket type (`research`/`prototype`/`grilling`/`task`);
   - `Labels:` comma-separated labels;
-  - `Assignee:` one tracker identity, or empty for none;
+  - `Assignee:` comma-separated tracker identities, or empty for none (like a hosted tracker, the line can hold several);
   - `Status:` `open` or `resolved` (closed);
   - `Blocked by:` comma-separated ticket numbers, or empty;
   - `Part of:` the map file.
@@ -32,6 +32,12 @@ Used by `/team-wayfinder`.
 
 - **Session's tracker identity**: the single line in `.tracker/identity`.
 - **Check that a user exists**: the user exists when `.tracker/users.md` lists their identity.
+- **Check that a user is a person**: `.tracker/users.md` marks every bot with `(bot)` after its identity; any other listed user is a person.
+- **Claim, then verify**: other sessions write to the same ticket files, so read the file again at each step rather than relying on an earlier read.
+  - Check: read the ticket's `Status:`, `Blocked by:` (and the `Status:` of each ticket it lists), `Labels:` and `Assignee:` lines.
+  - Assign: set the `Assignee:` line to the session's tracker identity and save.
+  - Verify: read the `Assignee:` line again. A concurrent claim shows up as another identity on it, e.g. `Assignee: @bob, @carol`.
+  - Remove yourself: delete your identity (and its comma) from the `Assignee:` line, keeping the others.
 - **Read the Roster from the default branch on the remote**: this tracker has no remote; read `docs/agents/roster.md` as it is.
 - **Read a ticket's `role:` labels**: the `role:<slug>` entries on its `Labels:` line.
 - **Per-person Frontier**: the map's Frontier (see "Wayfinding operations"), keeping each ticket whose `Labels:` line has exactly one `role:` label, with a slug in the person's Roles. Keep file-number order.

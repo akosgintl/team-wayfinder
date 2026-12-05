@@ -4,6 +4,12 @@ Used by `/team-wayfinder`, next to "Wayfinding operations".
 
 - **Session's tracker identity**: `gh api user --jq '"@" + .login'`.
 - **Check that a user exists**: `gh api users/<login> --silent` succeeds; a 404 means the tracker doesn't know them.
+- **Check that a user is a person**: `gh api users/<login> --jq .type` prints `User`; `Bot` is not a person. When `gh api user` fails (for example under a GitHub App token), the session runs as no person.
+- **Claim, then verify**: run each read fresh; another session may have written since.
+  - Check: `gh issue view <n> --json state,assignees,labels` for state, Assignees and `role:` labels, and the blockers as in "Wayfinding operations".
+  - Assign: `gh issue edit <n> --add-assignee @me`.
+  - Verify: `gh issue view <n> --json assignees --jq '[.assignees[].login]'`; GitHub allows several Assignees, so a concurrent claim shows up as another login.
+  - Remove yourself: `gh issue edit <n> --remove-assignee @me`.
 - **Read the Roster from the default branch on the remote**: `gh api repos/{owner}/{repo}/contents/docs/agents/roster.md --jq .content | base64 -d`. With no `ref`, the API reads the default branch; a 404 means the Roster is missing.
 - **Read a ticket's `role:` labels**: `gh issue view <n> --json labels --jq '[.labels[].name | select(startswith("role:"))]'`.
 - **Per-person Frontier query**: list the map's open, unassigned sub-issues with their `role:` labels, in map order: `gh api repos/{owner}/{repo}/issues/<map>/sub_issues --paginate --jq '.[] | select(.state == "open" and (.assignees | length) == 0) | {number, title, roles: [.labels[].name | select(startswith("role:"))]}'`. Drop any with an open blocker (see "Frontier query" under "Wayfinding operations"), then keep each ticket with exactly one `role:` label, with a slug in the person's Roles.
