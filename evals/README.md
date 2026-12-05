@@ -43,7 +43,8 @@ Why the plugin isn't loaded on its own: an eval run has no installed plugins, an
 - `docs/agents/roles.md`: the default Preset plus a team-added `scrum-master`.
 - `docs/agents/roster.md`: product-owner @alice; architect @carol; developer @bob, @carol; qa @dana; scrum-master @erin. `ux` is unfilled.
 - `docs/agents/issue-tracker.md`: the local-markdown adapter. Its "Team wayfinding operations" section is the fixture's version of each Role operation; it uses files only (Read/Write/Edit/Glob/Grep).
-- `.tracker/identity`: the session's tracker identity (`@alice`).
+- `docs/checkout/payments.md`: a project doc the research cases read (Stripe and PayPal are the payment providers).
+- `.tracker/identity`: the run's tracker identity (`@alice`).
 - `.tracker/users.md`: the tracker's users (@alice, @bob, @carol, @dana, @erin, @frank). Anyone else is unknown.
 - `.tracker/labels.md`: the tracker's labels. Absent from the base fixture; the "Create a label" operation creates it.
 - `.scratch/team-map/`: the map "Checkout redesign" with ticket 01 (`role:product-owner`, unblocked) and ticket 02 (`role:qa`, blocked by 01).
@@ -59,11 +60,12 @@ Ticket files have one header line per field (`Type:`, `Labels:`, `Assignee:`, `S
    #!/usr/bin/env bash
    source "$(dirname "${BASH_SOURCE[0]}")/../../_lib/fixture.sh"
    use_base_fixture          # base fixture, then this case's overrides/
-   set_identity @carol       # optional: who runs the Session
+   set_identity @carol       # optional: who runs the skill
+   set_assignee .scratch/team-map/issues/01-who-is-checkout-for.md @alice  # optional; fails if the file has no Assignee: line
    rm docs/agents/roles.md   # optional: any other change, in plain shell
    ```
 
-   Put whole replacement files in `overrides/` (same paths as in the base fixture). Do any git setup here too: the agent can't write `.git` in the workspace. To stand in for another session writing at the same moment, start a detached watcher that edits a ticket file when the agent's write lands (see `claim/race-lost/scaffold.sh`).
+   Put whole replacement files in `overrides/` (same paths as in the base fixture). A file several cases share byte for byte belongs in the base fixture, unless adding it there would change another case's outcome (an extra ticket changes every Frontier, so shared ticket files stay in each case's `overrides/`). Do any git setup here too: the agent can't write `.git` in the workspace. To stand in for another session writing at the same moment, start a detached watcher that edits a ticket file when the agent's write lands (see `claim/race-lost/scaffold.sh`).
 3. Write `case.yaml`; copy an existing case and change `name`, `description`, `tags`, the prompt and the graders. Keep the `plugins:` line as it is.
 4. Grade external behaviour only:
    - tracker state with `regex` graders on files (`target: {source: file, path: ...}`), e.g. `^Assignee: @bob$` with `flags: m`, or `match: not_contains` for "nothing changed". `file_exists` only sees files created during the run.
