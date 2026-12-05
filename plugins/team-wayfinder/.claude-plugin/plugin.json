@@ -1,0 +1,15 @@
+{
+  "name": "team-wayfinder",
+  "version": "0.1.0",
+  "description": "Role-based, team-scale wayfinder: plan a large effort as a shared map of decision tickets on the issue tracker. Forked from Matt Pocock's wayfinder skill.",
+  "author": {
+    "name": "Akos Gintl",
+    "url": "https://github.com/akosgintl"
+  },
+  "repository": "https://github.com/akosgintl/team-wayfinder",
+  "keywords": ["wayfinder", "planning", "team", "roles", "issue-tracker"],
+  "skills": ["./skills/team-wayfinder"],
+  "dependencies": [
+    { "name": "mattpocock-skills", "marketplace": "mattpocock", "version": "^1.3" }
+  ]
+}

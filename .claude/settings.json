@@ -5,9 +5,16 @@
         "source": "github",
         "repo": "mattpocock/skills"
       }
+    },
+    "team-wayfinder": {
+      "source": {
+        "source": "github",
+        "repo": "akosgintl/team-wayfinder"
+      }
     }
   },
   "enabledPlugins": {
-    "mattpocock-skills@mattpocock": true
+    "mattpocock-skills@mattpocock": true,
+    "team-wayfinder@team-wayfinder": true
   }
 }

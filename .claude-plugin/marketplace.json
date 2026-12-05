@@ -1,0 +1,18 @@
+{
+  "name": "team-wayfinder",
+  "owner": {
+    "name": "Akos Gintl",
+    "url": "https://github.com/akosgintl"
+  },
+  "description": "team-wayfinder, a Role-based team-scale wayfinder skill, as an installable Claude Code plugin.",
+  "allowCrossMarketplaceDependenciesOn": ["mattpocock"],
+  "plugins": [
+    {
+      "name": "team-wayfinder",
+      "source": "./plugins/team-wayfinder",
+      "description": "Plan a large effort as a shared map of decision tickets that a team works by Role.",
+      "category": "engineering",
+      "keywords": ["wayfinder", "planning", "team", "roles"]
+    }
+  ]
+}
