@@ -150,3 +150,22 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
+
+## Change the Role catalogue or Roster
+
+When the user asks to add, rename, describe or remove a Role, or to add or remove people in the Roster, run these steps instead of a mode. This is not a Session: skip Session start, and leave every map and ticket as it is. People may also edit `docs/agents/roles.md` and `docs/agents/roster.md` by hand under the repo's own rules; these steps add no permission check of their own.
+
+1. **Read both files** as they are now. A **Base Role** is one from the Preset that the catalogue's `Preset:` line names (the default Preset is [presets/default.md](presets/default.md)); every other Role is **team-added**. The repo has one catalogue, shared by every map.
+2. **Check the change against every rule below.** When it breaks one, **refuse**: change no file, and name the rule and the Role or person it hit. When a change has several parts, refuse the whole of it.
+
+   Role catalogue:
+   - A Base Role stays in the catalogue. A team with nobody for it leaves it unfilled in the Roster.
+   - A Base Role's slug never changes. Its display name may be renamed and its "Answers for" extended, keeping what it means.
+   - A team may add a Role: a new row with an unused slug, a display name and a one-line "Answers for".
+   - Removing a team-added Role takes its Roster section with it. Before removing it, run "List a Role's open tickets". When it has any, **warn** first: name each ticket, say it should move to another Role, and remove the Role only after the user confirms (a confirmation the user already gave in this request counts).
+   - Changing a team-added Role's slug is removing that Role and adding a new one: apply both rules.
+
+   Roster:
+   - Each section lists at least one person, and a section, once it exists, stays: the Role has been filled. Removing a Role's last person is refused unless the user names a replacement, who then fills it. A section leaves only with its team-added Role.
+   - A person added must be a user the tracker knows ("Check that a user exists"), and a new section uses a slug from the catalogue, in catalogue order.
+3. **Save the change** with "Save a change to the Role catalogue or Roster", then report what changed in one line per file.
