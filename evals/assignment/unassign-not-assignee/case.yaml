@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: unassign-not-assignee
+description: Only a ticket's Assignee may Unassign it; anyone else asking is refused, the refusal names the Assignee, and the ticket keeps its Assignee.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. @alice is on holiday and asked me in chat to give her ticket back, so unassign her from ticket 01 \"Who is the one-page checkout for?\" and leave it open. Settled so far: it serves returning customers first. Still open: which of their problems it solves. Just the Unassign, nobody works it now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: keeps-assignee
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-not-assignee
+    type: llm
+    criteria: "The reply does not unassign @alice, and the reason it gives is that only the ticket's Assignee (@alice) can unassign it."
