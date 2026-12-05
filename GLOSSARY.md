@@ -44,10 +44,20 @@ Taking a ticket from the **Frontier**, which makes the claimer its **Assignee**.
 _Hungarian_: Claim, as in "magára veszi a jegyet" (takes the ticket on themselves)
 _Avoid_: Pick up, grab
 
-**Release**:
+**Unassign**:
 An **Assignee** giving up a ticket without closing it, so it has no **Assignee** again and returns to the **Frontier** unless it is blocked.
-_Hungarian_: Elengedés
-_Avoid_: Unclaim, drop, abandon
+_Hungarian_: Visszaadás, as in "le-/visszaadja a jegyet" (gives the ticket back)
+_Avoid_: Release (means a software release in IT), unclaim, drop, abandon
+
+**Session**:
+An **Assignee** working a ticket live with the **Agent**. Anyone may be present and speak, whether or not the **Roster** lists them; what they say is input, and the **Assignee** decides and chooses whether to note who they agreed it with. This is the synchronous way of working a ticket.
+_Hungarian_: Munkamenet
+_Avoid_: Meeting, joint grilling
+
+**Handover**:
+An **Assignee** passing a ticket on mid-work, either by reassigning it within its **Role** or by **Unassign**, and leaving a summary on the ticket of what is settled and what is still open, so the next **Assignee** carries on from there. This is the sequential way of working a ticket.
+_Hungarian_: Átadás
+_Avoid_: Hand-off (that word is avoided for **Decision request**), transfer
 
 **Agent**:
 A machine helper that an **Assignee** calls on from their own session to research, prototype or propose. An **Agent** never decides, never fills a **Role** and is never an **Assignee**.
@@ -55,12 +65,12 @@ _Hungarian_: Ágens
 _Avoid_: Bot, assistant
 
 **Ask**:
-A non-blocking question an **Assignee** puts to a person or to a **Role** on their own ticket. A **Role** is reached through everyone the **Roster** lists for it. Work on the ticket goes on while the **Ask** waits for an answer.
+A non-blocking question an **Assignee** puts to a person or to a **Role** on their own ticket. A **Role** is reached through everyone the **Roster** lists for it. Work on the ticket goes on while the **Ask** waits for an answer. Together with the **Decision request**, it is the asynchronous way to involve someone who isn't in the **Session** or needs time to answer.
 _Hungarian_: Kérdés
-_Avoid_: Consult, Consulted, question (the ticket body's Question is something else)
+_Avoid_: Consult, Consulted, question (the ticket body's Question is something else), async grilling
 
 **Decision request**:
-A ticket an **Assignee** raises for another **Role** or person, which blocks their own ticket until it is closed. It has its own **Role**, and an **Assignee** only when a person was named.
+A ticket an **Assignee** raises for another **Role** or person, which blocks their own ticket until it is closed. It has its own **Role**, and an **Assignee** only when a person was named. Together with the **Ask**, it is the asynchronous way to involve someone who isn't in the **Session** or needs time to answer.
 _Hungarian_: Blokkoló kérdés (also: eldöntendő kérdés)
 _Avoid_: Blocking ticket, dependency, hand-off
 
@@ -80,10 +90,12 @@ _Avoid_: Blocked (kept for unclaimed tickets off the **Frontier**), on hold
 - A blocked ticket can be neither claimed nor assigned
 - A ticket never gets an **Assignee** automatically, even when the **Roster** lists only one person for its **Role**
 - A **Waiting** ticket keeps its **Assignee**
-- An **Assignee** whom the **Roster** no longer lists for the ticket's **Role** can't close it; they can only **Release** it or reassign it within that **Role**
+- An **Assignee** whom the **Roster** no longer lists for the ticket's **Role** can't close it; they can only **Unassign** it or reassign it within that **Role**
 - In RACI terms, a ticket's **Role** is Responsible (R) and its **Assignee** is Accountable (A)
 - The **Assignee** decides and closes the ticket on behalf of its **Role**; other people filling that **Role** are at most consulted
 - RACI's Consulted and Informed are not used: other **Roles** and people are involved only through an **Ask** or a **Decision request**
 - An **Ask** or a **Decision request** can only go to a **Role** that the **Roster** lists at least one person for
 - A **Decision request** aimed at a person makes that person its **Assignee** and takes one of the **Roles** they fill; one aimed at a **Role** goes unclaimed onto that **Role**'s **Frontier**
 - A ticket is **Waiting** while any of its **Decision requests** is open, and it can't be closed until all of them are
+- A ticket is worked one **Session** at a time, by its **Assignee**; there is no asynchronous or multi-**Assignee** way of working it
+- An answer given by someone present in a **Session** needs no **Ask** or **Decision request**; one is raised only for someone who isn't there or who needs time to answer
