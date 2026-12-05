@@ -46,6 +46,7 @@ Why the plugin isn't loaded on its own: an eval run has no installed plugins, an
 - `docs/checkout/payments.md`: a project doc the research cases read (Stripe and PayPal are the payment providers).
 - `.tracker/identity`: the run's tracker identity (`@alice`).
 - `.tracker/users.md`: the tracker's users (@alice, @bob, @carol, @dana, @erin, @frank). Anyone else is unknown.
+- `.tracker/remote/`: the default branch on the remote. Absent from the base fixture, so the catalogue and Roster are read from the working tree; a case that needs an unmerged local edit creates it in its scaffold (see `session-start/catalogue-from-remote`).
 - `.tracker/labels.md`: the tracker's labels. Absent from the base fixture; the "Create a label" operation creates it.
 - `.scratch/team-map/`: the map "Checkout redesign" with ticket 01 (`role:product-owner`, unblocked) and ticket 02 (`role:qa`, blocked by 01).
 
