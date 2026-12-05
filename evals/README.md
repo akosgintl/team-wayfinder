@@ -62,7 +62,7 @@ Ticket files have one header line per field (`Type:`, `Labels:`, `Assignee:`, `S
    rm docs/agents/roles.md   # optional: any other change, in plain shell
    ```
 
-   Put whole replacement files in `overrides/` (same paths as in the base fixture). Do any git setup here too: the agent can't write `.git` in the workspace.
+   Put whole replacement files in `overrides/` (same paths as in the base fixture). Do any git setup here too: the agent can't write `.git` in the workspace. To stand in for another session writing at the same moment, start a detached watcher that edits a ticket file when the agent's write lands (see `claim/race-lost/scaffold.sh`).
 3. Write `case.yaml`; copy an existing case and change `name`, `description`, `tags`, the prompt and the graders. Keep the `plugins:` line as it is.
 4. Grade external behaviour only:
    - tracker state with `regex` graders on files (`target: {source: file, path: ...}`), e.g. `^Assignee: @bob$` with `flags: m`, or `match: not_contains` for "nothing changed". `file_exists` only sees files created during the run.

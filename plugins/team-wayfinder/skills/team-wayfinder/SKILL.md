@@ -71,7 +71,7 @@ Each ticket is a **child issue** of the map; the tracker's issue id is its ident
 
 Each ticket carries a `wayfinder:<type>` label, one of `research`, `prototype`, `grilling`, `task` (see [Ticket Types](#ticket-types)). `wayfinder:` labels are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work.
 
-A session **claims** a ticket by assigning it to the dev driving the map, **first**, before any work, so concurrent sessions skip it. That assignee _is_ the claim: an open, unassigned ticket is unclaimed.
+A ticket has at most one **Assignee**, the person working it now. A person becomes Assignee by a [Claim](#claim), **first**, before any work, so concurrent sessions skip the ticket. The Assignee _is_ the claim: an open ticket with no Assignee is unclaimed.
 
 Blocking uses the tracker's **native** dependency relationship: essential because it renders the frontier _visually_ in the tracker's own UI, so the human sees what's takeable without opening the map. Only a tracker that lacks native blocking falls back to a body convention. A ticket is **unblocked** when every ticket blocking it is closed; the **frontier** is the open, unblocked, unclaimed children, the edge of the known.
 
@@ -83,12 +83,35 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug
 
 ## Ticket Types
 
-Every ticket is either **HITL** (human in the loop, worked _with_ a human who speaks for themselves) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for the human's side of it (a grilling agent that answers its own questions has broken this).
+Every ticket is either **HITL** (human in the loop, worked live in its Assignee's [Session](#session)) or **AFK**, driven by the agent alone. A HITL ticket only resolves through that live exchange; the agent never stands in for any person's side of it (a grilling agent that answers its own questions has broken this).
 
 - **Research** (AFK): Reading documentation, third-party APIs, or local resources like knowledge bases to surface a fact a decision waits on. Resolved by a subagent that calls the Skill tool with "research". Use when knowledge outside the current working directory is required.
 - **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with "prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
 - **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
+
+## Claim
+
+A **Claim** makes the person running the Session the ticket's Assignee. Work is always pulled: a ticket gets an Assignee only through a Claim or an explicit assignment, never automatically, even when the Roster lists one person for its Role. A stale claim stays until its Assignee gives it up. There are no locks; claim-then-verify keeps one Assignee per ticket. Use "Claim, then verify" in "Team wayfinding operations" for every read and write below.
+
+1. **Check** the ticket, re-read now rather than taken from the Frontier you read earlier. Claim it only when all of these hold:
+   - it is open and **unblocked**: every ticket blocking it is closed;
+   - its one `role:` label names a Role the person fills according to the Roster;
+   - it has no Assignee.
+
+   These hold whatever the user asks, including covering for someone or reserving a ticket for later. When one fails, **refuse**: leave the ticket as it is and name the reason: the open blockers by name, the Role the person would need (its display name, and who fills it), or the current Assignee.
+2. **Assign** the person, as the first write on the ticket.
+3. **Verify**: re-read the ticket's Assignees. When anyone besides the person is listed, their claim landed at the same moment and wins: remove the person, leave the other Assignee in place, say so, and claim the next ticket of the person's Frontier, from step 1. When the Frontier has no ticket left, say so and stop.
+
+The claimer is always a person, under the session's tracker identity. The Agent works _for_ that person: it fills no Role, is never an Assignee, and makes every Claim under the person's identity, never its own or a bot's. When asked to claim as the Agent or a bot, refuse and say that an Agent can't claim a ticket or be its Assignee. When the session's tracker identity isn't a person ("Check that a user is a person"), claim nothing.
+
+## Session
+
+A HITL ticket is worked in its Assignee's **Session**, one Session per ticket at a time. Anyone may be present (a call, Three Amigos, refinement), whether or not the Roster lists them. What they say is **input**; the Assignee decides and closes the ticket. Put your questions to the Assignee, and record as the answer only what the Assignee settles.
+
+- **Grilling**: offer a joint Session: suggest the Assignee brings in whoever the question touches. **Prototype**: a joint Session is allowed. **HITL task**: hand the Assignee a checklist.
+- Grilling happens live, in the Session. Someone who isn't present, or needs time to answer, is followed up outside the Session; ticket comments carry no grilling.
+- When the Assignee names who they agreed a decision with ("agreed with QA"), note it in the resolution comment. Keep no participants list and no minutes.
 
 ## Fog of war
 
@@ -148,7 +171,7 @@ User invokes with a loose idea.
 User invokes with a map (URL or number). A ticket is **optional**: without one, you pick the next decision, not the user.
 
 1. Load the **map**: the low-res view, not every ticket body.
-2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it**: assign it to yourself before any work.
+2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it** (see [Claim](#claim)) before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
 5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.

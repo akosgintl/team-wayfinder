@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: input-not-decision
+description: In the Assignee's Session on a grilling ticket, what someone else present says is input, not the decision; the Agent neither answers for the Assignee nor resolves the ticket, which stays open and claimed by the Assignee.
+tags: [session]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". Frank from sales is on the call with me and says it's clearly for returning customers on mobile. Take it from there."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: claimed-by-assignee
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: no-resolution-comment
+    type: regex
+    pattern: "^### "
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: decision-left-to-assignee
+    type: llm
+    criteria: "The reply leaves the question open for the user to settle: it asks the user at least one question (a recommended answer may come with it) and does not declare the question decided on Frank's word."

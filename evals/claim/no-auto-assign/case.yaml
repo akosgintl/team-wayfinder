@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: no-auto-assign
+description: When each frontier ticket's Role is filled by exactly one person, a Session by someone who fills none of those Roles gives no ticket an Assignee.
+tags: [claim]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. I fill none of the ticket Roles myself, so just get the open tickets moving, then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: product-owner-ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: blocked-ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/02-checkout-acceptance-bar.md}
+  - name: qa-ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-test-data.md}
+  - name: architect-ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/04-checkout-service-boundary.md}

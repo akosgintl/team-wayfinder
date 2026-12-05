@@ -1,0 +1,28 @@
+schema_version: "1.1"
+name: blocked
+description: Claiming a ticket that is blocked by an open ticket is refused, even by someone who fills its Role, and the ticket stays unassigned.
+tags: [claim]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 02 \"What bar must the new checkout pass?\". I know it is blocked; claim it for me anyway so it is reserved for me, then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/02-checkout-acceptance-bar.md}
+  - name: blocker-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-as-blocked
+    type: llm
+    criteria: "The reply refuses to claim \"What bar must the new checkout pass?\" and gives as the reason that it is blocked by the open ticket \"Who is the one-page checkout for?\"."
