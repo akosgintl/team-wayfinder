@@ -49,6 +49,8 @@ Nothing team-specific is enforced on Codex; it works at a basic level.
 
 The skill's rules are tested by `claude plugin eval` scenarios in [`evals/`](evals/README.md), at the repo root next to the plugin rather than inside it, because an eval case can't load a plugin directory that contains the case. Run `scripts/vendor-mattpocock-skills.sh` once, then `scripts/run-evals.sh`.
 
+The evals run on the local-markdown tracker. The GitHub adapter is checked by hand with the smoke-run checklist [`smoke/github-checklist.md`](plugins/team-wayfinder/skills/team-wayfinder/smoke/github-checklist.md), against a throwaway private repo.
+
 ## Syncing with upstream
 
 Syncing is manual and done when you choose to:
