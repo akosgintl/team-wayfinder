@@ -43,3 +43,5 @@ Used by `/team-wayfinder`.
 - **Per-person Frontier**: the map's Frontier (see "Wayfinding operations"), keeping each ticket whose `Labels:` line has exactly one `role:` label, with a slug in the person's Roles. Keep file-number order.
 - **List a Role's open tickets**: every `.scratch/*/issues/*.md` file whose `Labels:` line has `role:<slug>` and whose `Status:` is `open`.
 - **Save a change to the Role catalogue or Roster**: edit `docs/agents/roles.md` or `docs/agents/roster.md` in place.
+- **Set a ticket's Role**: the ticket's `Labels:` line holds exactly one `role:<slug>` beside its `wayfinder:<type>`, e.g. `Labels: wayfinder:grilling, role:qa`. Write it when you create the ticket.
+- **Create a label**: the tracker's labels are the `- <label>` lines in `.tracker/labels.md`. Add the label's line unless it is already listed; create the file with a `# Tracker labels` heading first if it is absent.

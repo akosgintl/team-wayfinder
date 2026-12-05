@@ -42,6 +42,8 @@ The whole map at low resolution, loaded once per session. Open tickets are **not
 
 ## Notes
 
+This is a team-wayfinder map; work it with `/team-wayfinder`.
+
 <domain; skills every session should consult; standing preferences for this effort>
 
 ## Decisions so far
@@ -69,7 +71,7 @@ Each ticket is a **child issue** of the map; the tracker's issue id is its ident
 <the decision or investigation this ticket resolves>
 ```
 
-Each ticket carries a `wayfinder:<type>` label, one of `research`, `prototype`, `grilling`, `task` (see [Ticket Types](#ticket-types)). `wayfinder:` labels are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work.
+Each ticket carries a `wayfinder:<type>` label, one of `research`, `prototype`, `grilling`, `task` (see [Ticket Types](#ticket-types)), and exactly one `role:<slug>` label naming its Role (see [Proposing Roles](#proposing-roles)). The map carries `wayfinder:map` only. These are the only labels a map and its tickets carry, never a triage label like `ready-for-agent`: they are decisions, not implementation work.
 
 A ticket has at most one **Assignee**, the person working it now. A person becomes Assignee by a [Claim](#claim), **first**, before any work, so concurrent sessions skip the ticket. The Assignee _is_ the claim: an open ticket with no Assignee is unclaimed.
 
@@ -80,6 +82,16 @@ A ticket's **Role** is its one `role:<slug>` label. A ticket with no `role:` lab
 A person's **Frontier** is the part of the frontier whose Role they fill according to the Roster (any of them, if they fill several), in map order. They see the whole frontier but take only from their own Frontier. "Team wayfinding operations" says how to read it.
 
 The answer isn't part of the body; it's recorded on resolution (see [Work through the map](#work-through-the-map)). Assets created while resolving a ticket are linked from the issue, not pasted in.
+
+### Proposing Roles
+
+Every new ticket, charted or graduated from fog, gets its Role through one **proposal block**, settled before any ticket is created.
+
+1. **Propose** a Role for each new ticket: the catalogue Role whose "answers for" matches the ticket's question, with a one-line reason. Propose only Roles the Roster fills. The question decides the Role, never the type: any Role can own any `wayfinder:<type>`. When no filled Role fits a question, say so on its line, propose the closest filled Role, and suggest the team add or fill a Role; the team decides that outside the Session, so the catalogue and Roster stay as loaded.
+2. **Show the block**: one list, one line per new ticket, giving its title, proposed Role and reason. Ask the person to confirm it or change any line.
+3. **Settle the block.** The person may give a ticket any Role in the catalogue, including Roles they don't fill. When their request already settles it (proposals accepted in advance, or Roles named), apply that and still show the block. A Role the Roster lists nobody for is **refused**: name the Role, say the Roster lists nobody for it, and ask for a filled Role instead. The block is settled when every line holds a filled Role the person has confirmed. Until then, create no ticket; if the request leaves it unsettled, stop with nothing created.
+
+Each created ticket then gets the `role:<slug>` label of its settled Role, as "Team wayfinding operations" says.
 
 ## Ticket Types
 
@@ -136,7 +148,20 @@ Ruling something out of scope is a scoping act, not a step on the route. When a 
 
 ## Invocation
 
-Two modes. Either way, run [Session start](#session-start) first, and **never resolve more than one ticket per session**, with the exception of research tickets.
+Two modes. Either way, run [Session start](#session-start) first, and **never resolve more than one ticket per session**, with the exception of research tickets. A repo with no Role catalogue or Roster yet is readied first by [Setup](#setup).
+
+### Setup
+
+User invokes asking to set up the repo. Setup readies the repo for its first Session and touches no map; it runs in place of Session start. Do the steps in order. The tracker identity and the labels go through the "Team wayfinding operations" that step 1 settles.
+
+1. **Write the Team wayfinding operations.** When the tracker doc is for GitHub, put the contents of [adapters/github.md](adapters/github.md) into it, copied as they are: they replace its "Team wayfinding operations" section, or go right after its "Wayfinding operations" section when it has none. Any other tracker keeps the "Team wayfinding operations" section its tracker doc already has; when it has none, stop and tell the user this tracker has no Team wayfinding operations yet.
+2. **Choose the Preset.** Each file in [presets/](presets/) is a Preset, named by its file name without `.md`. Take the one the user named; when they named none, take the only one, or list them and ask when there are several. When `docs/agents/roles.md` already exists, the repo already has its catalogue: keep it, and skip this step and the next.
+3. **Write the Role catalogue**: copy the chosen Preset's file, as it is, to `docs/agents/roles.md`.
+4. **Write the first Roster**, when `docs/agents/roster.md` doesn't exist yet; an existing Roster stays as it is. Get the session's tracker identity, and take the Roles the user said they fill (ask when they named none). Each must be a slug in the catalogue. Write one `## <slug>` section per picked Role, in catalogue order, each holding the single bullet `- <identity>`: the format Session start reads.
+5. **Create the `role:` labels**: for every Role in the catalogue, create the label `role:<slug>`, with the Role's display name as its description.
+6. **Report** the files written and the labels created, and tell the user to commit `docs/agents/` and push it to the default branch: a Session reads the Roster from there.
+
+When the user also asked to work a map, continue with Session start.
 
 ### Session start
 
@@ -161,8 +186,8 @@ User invokes with a loose idea.
 
 1. **Name the destination.** Call the Skill tool twice, for "grilling" and "domain-modeling", to pin down what this map is finding its way to: the spec, decision, or change. The destination fixes the scope, so it's settled first.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
-3. **Create the map** (label `wayfinder:map`): Destination and Notes filled in, Decisions-so-far empty, the fog sketched into **Not yet specified**.
-4. **Create the tickets you can specify now** as child issues of the map, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
+3. **Settle the Roles, then create the map.** Run [Proposing Roles](#proposing-roles) for the tickets you can specify now; once the block is settled, create the map (label `wayfinder:map`): Destination and Notes filled in (Notes opening with the team-wayfinder line), Decisions-so-far empty, the fog sketched into **Not yet specified**.
+4. **Create the tickets you can specify now** as child issues of the map, each with its settled `role:<slug>` label, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
 5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
 6. Stop: charting is one session's work; it hand-resolves nothing.
 
@@ -174,7 +199,7 @@ User invokes with a map (URL or number). A ticket is **optional**: without one, 
 2. Choose the ticket. If the user named one, use it. Otherwise read the Frontier of the person running the Session, report each bad-label ticket by name with its problem, and take the Frontier's first ticket; when it is empty, say so and stop. **Claim it** (see [Claim](#claim)) before any work.
 3. Resolve it as the type its `wayfinder:<type>` label names (see [Ticket Types](#ticket-types)). Read the label, not just the body: the body never states the type. **Zoom as needed**: fetch the full body of any related or closed ticket on demand; call the Skill tool for whichever skills the `## Notes` block names. If in doubt, call the Skill tool twice, for "grilling" and "domain-modeling".
 4. Record the resolution: post the answer as a **resolution comment**, **close** the issue, and **append a context pointer** to the map's Decisions-so-far.
-5. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
+5. Settle the Roles of every new ticket this step adds, surfaced or graduated, in one [Proposing Roles](#proposing-roles) block first. Add newly-surfaced tickets (create-then-wire); graduate any fog the answer has made specifiable, clearing each graduated patch from **Not yet specified** so it lives only as its new ticket. If the answer reveals that a ticket (this one or another) sits beyond the destination, **rule it out of scope** rather than resolving it on the route. If the decision invalidates other parts of the map, update or delete those tickets.
 
 The user may run unblocked tickets in parallel, so expect other sessions to be editing the tracker concurrently.
 

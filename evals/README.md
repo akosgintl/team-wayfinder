@@ -45,6 +45,7 @@ Why the plugin isn't loaded on its own: an eval run has no installed plugins, an
 - `docs/agents/issue-tracker.md`: the local-markdown adapter. Its "Team wayfinding operations" section is the fixture's version of each Role operation; it uses files only (Read/Write/Edit/Glob/Grep).
 - `.tracker/identity`: the session's tracker identity (`@alice`).
 - `.tracker/users.md`: the tracker's users (@alice, @bob, @carol, @dana, @erin, @frank). Anyone else is unknown.
+- `.tracker/labels.md`: the tracker's labels. Absent from the base fixture; the "Create a label" operation creates it.
 - `.scratch/team-map/`: the map "Checkout redesign" with ticket 01 (`role:product-owner`, unblocked) and ticket 02 (`role:qa`, blocked by 01).
 
 Ticket files have one header line per field (`Type:`, `Labels:`, `Assignee:`, `Status:`, `Blocked by:`, `Part of:`) and comments under `## Comments`, so graders can check state with one-line regexes.
