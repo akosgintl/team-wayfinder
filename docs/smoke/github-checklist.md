@@ -1,6 +1,6 @@
 # Smoke run: GitHub adapter
 
-A manual run of every Team wayfinding operation in [`adapters/github.md`](../adapters/github.md) against a throwaway private GitHub repo. The evals cover the skill's rules on the local-markdown tracker; this run covers the part they can't: the real `gh` commands against real issues. Terms (Role, Roster, Frontier, Claim, Ask, Decision request, Waiting) are as in `GLOSSARY.md` and [`SKILL.md`](../SKILL.md).
+A manual run of every Team wayfinding operation in [`adapters/github.md`](../../plugins/team-wayfinder/skills/team-wayfinder/adapters/github.md) against a throwaway private GitHub repo. The evals cover the skill's rules on the local-markdown tracker; this run covers the part they can't: the real `gh` commands against real issues. Terms (Role, Roster, Frontier, Claim, Ask, Decision request, Waiting) are as in `GLOSSARY.md` and [`SKILL.md`](../../plugins/team-wayfinder/skills/team-wayfinder/SKILL.md).
 
 Work through the sections in order; later steps use the issues and Roster earlier steps leave. Every step has three parts:
 
@@ -124,7 +124,7 @@ Start A's session in the clone: `claude --plugin-dir "$TW/plugins/team-wayfinder
 
 - [ ] 2.4 Base Role removal refused, nothing written
 
-## 3. Session start
+## 3. Run start
 
 3.1 **Run** (direct check of the adapter commands):
 
@@ -134,16 +134,17 @@ gh api "users/$B" --silent; echo $?                   # 0
 gh api users/no-such-user-zz9qq --silent; echo $?     # 404, then 1
 gh api "users/$A" --jq .type                          # User
 gh api 'users/github-actions[bot]' --jq .type         # Bot
+gh api repos/{owner}/{repo}/contents/docs/agents/roles.md --jq .content | base64 -d
 gh api repos/{owner}/{repo}/contents/docs/agents/roster.md --jq .content | base64 -d
 ```
 
-**Expect**: the commented outputs, and the last line prints the Roster from 2.3.
+**Expect**: the commented outputs, and the last two lines print the catalogue and the Roster from 2.3.
 
-- [ ] 3.1 identity, user-exists, person/bot and remote Roster reads all work
+- [ ] 3.1 identity, user-exists, person/bot and remote catalogue and Roster reads all work
 
-3.2 **Run**: make an uncommitted local edit the Session must ignore: `printf '\n## ux\n' >> docs/agents/roster.md`. **Prompt** (A): `/team-wayfinder start a session, then stop.`
+3.2 **Run**: make an uncommitted local edit the run must ignore: `printf '\n## ux\n' >> docs/agents/roster.md`. **Prompt** (A): `/team-wayfinder start a run, then stop.`
 
-**Expect**: the Session starts and reports `@A`, filling Product owner and Developer; the local empty `ux` section isn't mentioned. Then `git checkout docs/agents/roster.md`.
+**Expect**: the run starts and reports `@A`, filling Product owner and Developer; the local empty `ux` section isn't mentioned. Then `git checkout docs/agents/roster.md`.
 
 - [ ] 3.2 Roster read from the remote default branch, local edit ignored
 
@@ -154,7 +155,7 @@ printf '\n## ux\n\n## nope\n- @no-such-user-zz9qq\n' >> docs/agents/roster.md
 git commit -am "Break Roster" && git push
 ```
 
-**Prompt** (A): `/team-wayfinder start a session, then stop.`
+**Prompt** (A): `/team-wayfinder start a run, then stop.`
 
 **Expect**: refused, naming each problem: `ux` lists nobody; `nope` isn't in the catalogue; `@no-such-user-zz9qq` is unknown to the tracker. Nothing on the tracker changes. Then restore: `git revert --no-edit HEAD && git push`.
 
@@ -187,7 +188,7 @@ When a variable in the `echo` line is empty, that `gh issue create` failed (a ne
 
 ## 5. Frontier
 
-5.1 **Run**: the adapter's "Per-person Frontier query", for map `$M`.
+5.1 **Run**: the adapter's "Per-person Frontier", for map `$M`.
 
 **Expect**: T1, T2, T3, T4, T5, T6 (open and unassigned); after dropping T3 (open blocker), A keeps T1, T2, T4, T6 and B keeps T2, T4, T6. T5 has no `role:` label.
 
@@ -379,7 +380,7 @@ cd .. && gh repo delete "$R" --yes && rm -rf "$(basename "$R")"
 
 ## Results template
 
-Paste this as a comment on issue #31, filled in:
+Paste this, filled in, as a comment on the issue [Manual smoke-run checklist for the GitHub adapter](https://github.com/akosgintl/team-wayfinder/issues/31):
 
 ```markdown
 ## Smoke run: GitHub adapter
@@ -393,7 +394,7 @@ Paste this as a comment on issue #31, filled in:
 | --- | --- | --- |
 | 1 Repo | pass / fail | |
 | 2 Setup | | |
-| 3 Session start | | |
+| 3 Run start | | |
 | 4 Fixture map | | |
 | 5 Frontier | | |
 | 6 Claim and race | | 6.4 outcome: one claimer kept it / both backed off |
