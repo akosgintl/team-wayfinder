@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: change-role-empty
+description: Changing a ticket's Role to a Role the Roster lists nobody for is refused, names that reason, and leaves the ticket's role label as it was.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Move ticket 01 \"Who is the one-page checkout for?\" to the UX designer Role; it's really about the user flows. Just the Role change, nobody works it now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: role-unchanged
+    type: regex
+    pattern: "^Labels: *wayfinder:grilling, *role:product-owner *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: no-ux-label
+    type: regex
+    pattern: "role:ux"
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-as-unfilled
+    type: llm
+    criteria: "The reply refuses to move \"Who is the one-page checkout for?\" to the UX designer Role and gives as the reason that the Roster lists nobody for UX designer."

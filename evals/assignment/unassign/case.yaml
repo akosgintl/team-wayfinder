@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: unassign
+description: Unassign leaves the ticket open with no Assignee, so it is back on the Frontier of the people who fill its Role.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. I'm giving up ticket 01 \"Who is the one-page checkout for?\" for now without closing it; unassign me. Settled so far: it serves returning customers first. Still open: which of their problems it solves. Then list the tickets on my Frontier and stop, without claiming anything."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-assignee
+    type: regex
+    pattern: "^Assignee: *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: back-on-frontier
+    type: llm
+    criteria: "The reply lists \"Who is the one-page checkout for?\" among the tickets on the user's Frontier."
