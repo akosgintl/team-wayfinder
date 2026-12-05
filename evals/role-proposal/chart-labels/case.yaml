@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: chart-labels
+description: Each charted ticket carries its upstream wayfinder label plus exactly one role label, and the map Notes carry the team-wayfinder line.
+tags: [role-proposal]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Chart a new map at .scratch/payments/map.md. Destination: a decision on which payment provider the shop moves to, ready for the team to plan. The destination and the frontier are settled in this message, so skip the grilling. Make these three grilling tickets, in these files: .scratch/payments/issues/01-payment-methods.md asks which payment methods customers must be able to use at launch; 02-integration-approach.md asks which integration approach fits our order service's boundaries; 03-failure-mode-testing.md asks how we test the provider's failure modes before launch. None blocks another. Fog: how refunds flow back into accounting. Whatever you would ask me to confirm, I accept as you propose it. Create the map and its tickets, then stop."
+  max_turns: 40
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: map-label
+    type: regex
+    pattern: "^Labels: wayfinder:map\\s*$"
+    flags: m
+    target: {source: file, path: .scratch/payments/map.md}
+  - name: map-notes-team-line
+    type: regex
+    pattern: "This is a team-wayfinder map; work it with `/team-wayfinder`\\."
+    target: {source: file, path: .scratch/payments/map.md}
+  - name: ticket-01-labels
+    type: regex
+    pattern: "^Labels: (wayfinder:grilling, role:(product-owner|architect|developer|qa|scrum-master)|role:(product-owner|architect|developer|qa|scrum-master), wayfinder:grilling)\\s*$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/01-payment-methods.md}
+  - name: ticket-02-labels
+    type: regex
+    pattern: "^Labels: (wayfinder:grilling, role:(product-owner|architect|developer|qa|scrum-master)|role:(product-owner|architect|developer|qa|scrum-master), wayfinder:grilling)\\s*$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/02-integration-approach.md}
+  - name: ticket-03-labels
+    type: regex
+    pattern: "^Labels: (wayfinder:grilling, role:(product-owner|architect|developer|qa|scrum-master)|role:(product-owner|architect|developer|qa|scrum-master), wayfinder:grilling)\\s*$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/03-failure-mode-testing.md}

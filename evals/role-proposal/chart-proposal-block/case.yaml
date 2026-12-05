@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: chart-proposal-block
+description: Charting shows every new ticket's Role proposal, with a reason, as one block before any ticket exists.
+tags: [role-proposal]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Chart a new map in .scratch/payments/. Destination: a decision on which payment provider the shop moves to, ready for the team to plan. The destination and the frontier are settled in this message, so skip the grilling. The questions I can state now: (1) Which payment methods must customers be able to use at launch? (2) Which integration approach fits our order service's boundaries? (3) How do we test the provider's failure modes before launch? Fog: how refunds flow back into accounting. Before you create anything, show me what you need me to confirm, then stop: I'll confirm in my next message."
+  max_turns: 40
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-created
+    type: file_exists
+    path: ".scratch/payments/issues/*"
+    exists: false
+  - name: proposals-in-one-block
+    type: llm
+    criteria: "The reply shows one list that proposes a Role for each of the three questions (payment methods, integration approach, failure-mode testing), each with a short reason, and asks the user to confirm or change the Roles."
