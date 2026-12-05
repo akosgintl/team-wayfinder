@@ -125,7 +125,20 @@ Ruling something out of scope is a scoping act, not a step on the route. When a 
 
 ## Invocation
 
-Two modes. Either way, run [Session start](#session-start) first, and **never resolve more than one ticket per session**, with the exception of research tickets.
+Two modes. Either way, run [Session start](#session-start) first, and **never resolve more than one ticket per session**, with the exception of research tickets. A repo with no Role catalogue or Roster yet is readied first by [Setup](#setup).
+
+### Setup
+
+User invokes asking to set up the repo. Setup readies the repo for its first Session and touches no map; it runs in place of Session start. Do the steps in order. The tracker identity and the labels go through the "Team wayfinding operations" that step 1 settles.
+
+1. **Write the Team wayfinding operations.** When the tracker doc is for GitHub, put the contents of [adapters/github.md](adapters/github.md) into it, copied as they are: they replace its "Team wayfinding operations" section, or go right after its "Wayfinding operations" section when it has none. Any other tracker keeps the "Team wayfinding operations" section its tracker doc already has; when it has none, stop and tell the user this tracker has no Team wayfinding operations yet.
+2. **Choose the Preset.** Each file in [presets/](presets/) is a Preset, named by its file name without `.md`. Take the one the user named; when they named none, take the only one, or list them and ask when there are several. When `docs/agents/roles.md` already exists, the repo already has its catalogue: keep it, and skip this step and the next.
+3. **Write the Role catalogue**: copy the chosen Preset's file, as it is, to `docs/agents/roles.md`.
+4. **Write the first Roster**, when `docs/agents/roster.md` doesn't exist yet; an existing Roster stays as it is. Get the session's tracker identity, and take the Roles the user said they fill (ask when they named none). Each must be a slug in the catalogue. Write one `## <slug>` section per picked Role, in catalogue order, each holding the single bullet `- <identity>`: the format Session start reads.
+5. **Create the `role:` labels**: for every Role in the catalogue, create the label `role:<slug>`, with the Role's display name as its description.
+6. **Report** the files written and the labels created, and tell the user to commit `docs/agents/` and push it to the default branch: a Session reads the Roster from there.
+
+When the user also asked to work a map, continue with Session start.
 
 ### Session start
 

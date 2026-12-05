@@ -10,3 +10,4 @@ Used by `/team-wayfinder`, next to "Wayfinding operations".
 - **List a Role's open tickets**: `gh issue list --label role:<slug> --state open --json number,title,url`.
 - **Save a change to the Role catalogue or Roster**: commit the edit to `docs/agents/roles.md` or `docs/agents/roster.md` on a new branch and open a PR against the default branch; Sessions see it once it is merged. When the change adds a Role, also create its label: `gh label create role:<slug> --description "<display name>"`.
 - **Set a ticket's Role**: pass `--label role:<slug>` beside `--label wayfinder:<type>` to `gh issue create`. On an existing issue, `gh issue edit <number> --add-label role:<slug>`, removing any other `role:` label in the same call with `--remove-label role:<old-slug>`, so the issue keeps exactly one.
+- **Create a label**: `gh label create "<label>" --description "<description>" --force`. `--force` updates a label that already exists instead of failing.

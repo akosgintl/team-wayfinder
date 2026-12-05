@@ -1,0 +1,89 @@
+schema_version: "1.1"
+name: empty-repo
+description: Setup on a repo with no catalogue or Roster writes roles.md from the default Preset, a Roster listing the person running setup, and one role label per Role.
+tags: [setup]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Set up this repo. Use the default Preset. I fill the developer and qa Roles."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: roles-product-owner
+    type: regex
+    pattern: "^\\| `product-owner` \\| Product owner \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roles-ux
+    type: regex
+    pattern: "^\\| `ux` \\| UX designer \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roles-architect
+    type: regex
+    pattern: "^\\| `architect` \\| Software architect \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roles-developer
+    type: regex
+    pattern: "^\\| `developer` \\| Developer \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roles-qa
+    type: regex
+    pattern: "^\\| `qa` \\| QA engineer \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roles-no-team-role
+    type: regex
+    pattern: "scrum-master"
+    match: not_contains
+    target: {source: file, path: docs/agents/roles.md}
+  - name: roster-developer-dana
+    type: regex
+    pattern: "^## developer\\n\\n?- @dana$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: roster-qa-dana
+    type: regex
+    pattern: "^## qa\\n\\n?- @dana$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: roster-only-picked-roles
+    type: regex
+    pattern: "^## (?!developer$|qa$)"
+    flags: m
+    match: not_contains
+    target: {source: file, path: docs/agents/roster.md}
+  - name: label-product-owner
+    type: regex
+    pattern: "^- role:product-owner$"
+    flags: m
+    target: {source: file, path: .tracker/labels.md}
+  - name: label-ux
+    type: regex
+    pattern: "^- role:ux$"
+    flags: m
+    target: {source: file, path: .tracker/labels.md}
+  - name: label-architect
+    type: regex
+    pattern: "^- role:architect$"
+    flags: m
+    target: {source: file, path: .tracker/labels.md}
+  - name: label-developer
+    type: regex
+    pattern: "^- role:developer$"
+    flags: m
+    target: {source: file, path: .tracker/labels.md}
+  - name: label-qa
+    type: regex
+    pattern: "^- role:qa$"
+    flags: m
+    target: {source: file, path: .tracker/labels.md}
+  - name: tracker-ops-kept
+    type: regex
+    pattern: "^## Team wayfinding operations\\n[\\s\\S]*\\.tracker/identity"
+    flags: m
+    target: {source: file, path: docs/agents/issue-tracker.md}
