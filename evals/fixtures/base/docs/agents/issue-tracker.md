@@ -33,3 +33,4 @@ Used by `/team-wayfinder`.
 - **Session's tracker identity**: the single line in `.tracker/identity`.
 - **Check that a user exists**: the user exists when `.tracker/users.md` lists their identity.
 - **Read the Roster from the default branch on the remote**: this tracker has no remote; read `docs/agents/roster.md` as it is.
+- **Set a ticket's Role**: the ticket's `Labels:` line holds exactly one `role:<slug>` beside its `wayfinder:<type>`, e.g. `Labels: wayfinder:grilling, role:qa`. Write it when you create the ticket.
