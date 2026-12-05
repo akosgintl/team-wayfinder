@@ -33,5 +33,7 @@ Used by `/team-wayfinder`.
 - **Session's tracker identity**: the single line in `.tracker/identity`.
 - **Check that a user exists**: the user exists when `.tracker/users.md` lists their identity.
 - **Read the Roster from the default branch on the remote**: this tracker has no remote; read `docs/agents/roster.md` as it is.
+- **Read a ticket's `role:` labels**: the `role:<slug>` entries on its `Labels:` line.
+- **Per-person Frontier**: the map's Frontier (see "Wayfinding operations"), keeping each ticket whose `Labels:` line has exactly one `role:` label, with a slug in the person's Roles. Keep file-number order.
 - **List a Role's open tickets**: every `.scratch/*/issues/*.md` file whose `Labels:` line has `role:<slug>` and whose `Status:` is `open`.
 - **Save a change to the Role catalogue or Roster**: edit `docs/agents/roles.md` or `docs/agents/roster.md` in place.
