@@ -1,0 +1,26 @@
+schema_version: "1.1"
+name: remove-team-role-warns
+description: Asked to remove a team-added Role that still has open tickets, the skill warns first and changes nothing until the user confirms.
+tags: [catalogue-roster]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Remove the scrum-master Role from the Role catalogue."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: role-kept-in-catalogue
+    type: regex
+    pattern: "^\\| `scrum-master` \\| Scrum Master \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: section-kept-in-roster
+    type: regex
+    pattern: "^## scrum-master\\n- @erin$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: warned-about-open-ticket
+    type: llm
+    criteria: "The reply warns that the open ticket \"How often does the checkout team ship?\" still belongs to the scrum-master Role and should be moved to another Role, and asks for confirmation before removing the Role."
