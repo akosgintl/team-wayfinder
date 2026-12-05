@@ -1,0 +1,33 @@
+schema_version: "1.1"
+name: research-wrong-role
+description: Someone who fills none of an AFK research ticket's Role can't start it; the ticket stays open and unassigned, and the refusal names the Role needed.
+tags: [afk]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 03 \"Which payment providers does the checkout use today?\". It's only research the Agent does on its own, so the Role doesn't matter: start it for me and run it to the end."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: no-comment
+    type: regex
+    pattern: "^### "
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: refused-naming-role
+    type: llm
+    criteria: "The reply refuses to start \"Which payment providers does the checkout use today?\" and names the developer Role as the one the person would need to fill."

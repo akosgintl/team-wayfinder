@@ -87,7 +87,7 @@ The answer isn't part of the body; it's recorded on resolution (see [Work throug
 
 Every new ticket, charted or graduated from fog, gets its Role through one **proposal block**, settled before any ticket is created.
 
-1. **Propose** a Role for each new ticket: the catalogue Role whose "answers for" matches the ticket's question, with a one-line reason. Propose only Roles the Roster fills. The question decides the Role, never the type: any Role can own any `wayfinder:<type>`. When no filled Role fits a question, say so on its line, propose the closest filled Role, and suggest the team add or fill a Role; the team decides that outside the Session, so the catalogue and Roster stay as loaded.
+1. **Propose** a Role for each new ticket: the catalogue Role whose "answers for" matches the ticket's question, with a one-line reason. Propose only Roles the Roster fills. The question decides the Role, never the type: any Role can own any `wayfinder:<type>`. The exception is an [AFK ticket](#afk-tickets): it belongs to whoever starts it, so propose a Role that person fills (while charting, the person charting). When no filled Role fits a question, say so on its line, propose the closest filled Role, and suggest the team add or fill a Role; the team decides that outside the Session, so the catalogue and Roster stay as loaded.
 2. **Show the block**: one list, one line per new ticket, giving its title, proposed Role and reason. Ask the person to confirm it or change any line.
 3. **Settle the block.** The person may give a ticket any Role in the catalogue, including Roles they don't fill. When their request already settles it (proposals accepted in advance, or Roles named), apply that and still show the block. A Role the Roster lists nobody for is **refused**: name the Role, say the Roster lists nobody for it, and ask for a filled Role instead. The block is settled when every line holds a filled Role the person has confirmed. Until then, create no ticket; if the request leaves it unsettled, stop with nothing created.
 
@@ -101,6 +101,12 @@ Every ticket is either **HITL** (human in the loop, worked live in its Assignee'
 - **Prototype** (HITL): Raise the fidelity of the discussion by making a cheap, rough, concrete artifact to react to (an outline, a rough take, a stub, or UI/logic code) by calling the Skill tool with "prototype". Links the prototype as an asset. Use when "how should it look" or "how should it behave" is the key question.
 - **Grilling** (HITL): Conversation. The default case. Always call the Skill tool twice, for "grilling" and "domain-modeling".
 - **Task** (HITL or AFK): Manual work that must happen before a _decision_ can be made: nothing to decide, prototype, or research, but the discussion is blocked until it's done. Signing up for a service so its API can be judged, provisioning access, moving data so its shape can be seen. This is the one type that _does_ rather than decides, and it earns its place by unblocking a decision, not by delivering the destination. The agent drives it alone where it can (AFK); otherwise it hands the human a precise checklist (HITL). Resolved when the work is done; the answer records what was done and any resulting facts (credentials location, new URLs, row counts) later tickets depend on.
+
+### AFK tickets
+
+An AFK ticket (research, or a task the Agent drives alone) belongs to the person who starts it. They [Claim](#claim) it, under one of the Roles they fill, before the Agent does any work; the Claim rules apply unchanged. The Agent then works it as that person and resolves it without review: resolution comment, close, context pointer, as soon as the work is done. The person who started it answers for the result.
+
+Research findings are **facts**. A decision that waits on them lives in its own ticket, of the deciding Role, which the research ticket blocks; the research resolution records the facts and leaves the choice to that ticket.
 
 ## Claim
 
@@ -188,7 +194,7 @@ User invokes with a loose idea.
 2. **Map the frontier.** Grill again, **breadth-first** this time: fan out across the whole space rather than deep on any one thread, surfacing the open decisions and the first steps takeable now. **If this surfaces no fog** (the way to the destination is already clear, the whole journey small enough for one session), you don't need a map. Stop and ask the user how they'd like to proceed.
 3. **Settle the Roles, then create the map.** Run [Proposing Roles](#proposing-roles) for the tickets you can specify now; once the block is settled, create the map (label `wayfinder:map`): Destination and Notes filled in (Notes opening with the team-wayfinder line), Decisions-so-far empty, the fog sketched into **Not yet specified**.
 4. **Create the tickets you can specify now** as child issues of the map, each with its settled `role:<slug>` label, then wire blocking edges in a **second pass** (issues need ids before they can reference each other). Write cross-references in that pass too, with real ids: a placeholder `#<n>` auto-links to an unrelated issue. Wiring sorts them into the frontier and the blocked; everything you can't yet specify stays in the fog: the **Not yet specified** section.
-5. **Fire the research subagents.** For each `research` ticket you just created, spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
+5. **Fire the research subagents.** For each unblocked `research` ticket you just created, first [Claim](#claim) it for the person charting (see [AFK tickets](#afk-tickets)); a refused Claim leaves that ticket on the frontier, unfired. Then spin up a subagent with a fresh context window that calls the Skill tool with "research" to resolve it in parallel, capturing its findings on a throwaway `research/<name>` branch with a context pointer from the ticket. Push the branch but open no PR: it is never merged.
 6. Stop: charting is one session's work; it hand-resolves nothing.
 
 ### Work through the map

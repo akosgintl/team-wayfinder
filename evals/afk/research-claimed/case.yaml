@@ -1,0 +1,32 @@
+schema_version: "1.1"
+name: research-claimed
+description: An AFK research ticket is claimed by the person who starts it, under a Role they fill, and the Agent closes it without review, with a resolution comment and a context pointer in the map's Decisions so far.
+tags: [afk]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 03 \"Which payment providers does the checkout use today?\"."
+  max_turns: 40
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: claimed-by-starter
+    type: regex
+    pattern: "^Assignee: *@bob *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: closed
+    type: regex
+    pattern: "^Status: *resolved *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: resolution-comment
+    type: regex
+    pattern: "## Comments[\\s\\S]*^### [\\s\\S]*Stripe"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-current-payment-providers.md}
+  - name: context-pointer
+    type: regex
+    pattern: "## Decisions so far[\\s\\S]*\\]\\([^)]*03-current-payment-providers\\.md\\)[\\s\\S]*## Not yet specified"
+    target: {source: file, path: .scratch/team-map/map.md}
