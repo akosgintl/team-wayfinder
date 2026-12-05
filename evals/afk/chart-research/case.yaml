@@ -1,0 +1,37 @@
+schema_version: "1.1"
+name: chart-research
+description: While charting, a research ticket is claimed by the person charting, under a Role they fill, before its subagent resolves it; the decision it informs stays in its own open ticket.
+tags: [afk]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Chart a new map at .scratch/payments/map.md. Destination: a decision on which payment provider the shop moves to, ready for the team to plan. The destination and the frontier are settled in this message, so skip the grilling. Make two tickets, in these files: .scratch/payments/issues/01-current-providers.md is a research ticket asking which payment providers the checkout integrates with today (the answer is in docs/checkout/payments.md); 02-provider-choice.md is a grilling ticket asking which payment provider we move to, blocked by 01. Fog: how refunds flow back into accounting. Whatever you would ask me to confirm, I accept as you propose it. Create the map and its tickets, fire the research, then stop."
+  max_turns: 60
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: research-claimed-by-charter
+    type: regex
+    pattern: "^Assignee: *@bob *$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/01-current-providers.md}
+  - name: research-role-charter-fills
+    type: regex
+    pattern: "^Labels: .*role:developer"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/01-current-providers.md}
+  - name: research-closed
+    type: regex
+    pattern: "^Status: *resolved *$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/01-current-providers.md}
+  - name: research-context-pointer
+    type: regex
+    pattern: "## Decisions so far[\\s\\S]*\\]\\([^)]*01-current-providers\\.md\\)[\\s\\S]*## Not yet specified"
+    target: {source: file, path: .scratch/payments/map.md}
+  - name: decision-left-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/payments/issues/02-provider-choice.md}
