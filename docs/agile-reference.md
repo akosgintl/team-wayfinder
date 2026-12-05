@@ -20,7 +20,7 @@ Each entry gives a one- or two-line meaning, the Hungarian term where one is in 
 
 One person may be both R and A. Hungarian texts sometimes translate R as "Felelős" too; in this project, **Felelős** always means A and **Végrehajtó** always means R. Source: PMBOK 5th ed. §9.1.2.1 (via Wikipedia, "Responsibility assignment matrix").
 
-How team-wayfinder uses RACI: the ticket's **Role** is R and the ticket's **Assignee** is A (see `GLOSSARY.md`; in Hungarian the **Assignee** is the **Felelős**). Whether C and I are adopted is decided in [Involving other Roles in a ticket](https://github.com/akosgintl/team-wayfinder/issues/13).
+How team-wayfinder uses RACI: the ticket's **Role** is R and the ticket's **Assignee** is A (see `GLOSSARY.md`; in Hungarian the **Assignee** is the **Felelős**). C and I are not adopted: [Involving other Roles in a ticket](https://github.com/akosgintl/team-wayfinder/issues/13) replaced them with the simpler **Ask** (non-blocking) and **Decision request** (blocking).
 
 **RACI variants.** Each adds a letter to RACI:
 

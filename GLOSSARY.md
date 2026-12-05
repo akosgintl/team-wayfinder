@@ -49,6 +49,21 @@ A machine helper that an **Assignee** calls on from their own session to researc
 _Hungarian_: Ágens
 _Avoid_: Bot, assistant
 
+**Ask**:
+A non-blocking question an **Assignee** puts to a person or to a **Role** on their own ticket. A **Role** is reached through everyone the **Roster** lists for it. Work on the ticket goes on while the **Ask** waits for an answer.
+_Hungarian_: Kérdés
+_Avoid_: Consult, Consulted, question (the ticket body's Question is something else)
+
+**Decision request**:
+A ticket an **Assignee** raises for another **Role** or person, which blocks their own ticket until it is closed. It has its own **Role**, and an **Assignee** only when a person was named.
+_Hungarian_: Blokkoló kérdés (also: eldöntendő kérdés)
+_Avoid_: Blocking ticket, dependency, hand-off
+
+**Waiting**:
+The state of a claimed ticket that has at least one open **Decision request**. Its **Assignee** keeps working on it but can't close it.
+_Hungarian_: Vár
+_Avoid_: Blocked (kept for unclaimed tickets off the **Frontier**), on hold
+
 ## Relationships
 
 - A ticket has exactly one **Role**, and that **Role** is in the repo's **Role catalogue**
@@ -58,3 +73,7 @@ _Avoid_: Bot, assistant
 - A person becomes **Assignee** by **Claim** (taking the ticket on themselves) or by assignment (someone else gives it to them); either way only a person filling the ticket's **Role** qualifies, and reassignment stays within that **Role**
 - In RACI terms, a ticket's **Role** is Responsible (R) and its **Assignee** is Accountable (A)
 - The **Assignee** decides and closes the ticket on behalf of its **Role**; other people filling that **Role** are at most consulted
+- RACI's Consulted and Informed are not used: other **Roles** and people are involved only through an **Ask** or a **Decision request**
+- An **Ask** or a **Decision request** can only go to a **Role** that the **Roster** lists at least one person for
+- A **Decision request** aimed at a person makes that person its **Assignee** and takes one of the **Roles** they fill; one aimed at a **Role** goes unclaimed onto that **Role**'s **Frontier**
+- A ticket is **Waiting** while any of its **Decision requests** is open, and it can't be closed until all of them are
