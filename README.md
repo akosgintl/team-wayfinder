@@ -47,7 +47,9 @@ Nothing team-specific is enforced on Codex; it works at a basic level.
 
 ## Development
 
-Run `scripts/check.sh` before committing: it checks, in seconds and with no network, that `SKILL.md`, [`operations.md`](plugins/team-wayfinder/skills/team-wayfinder/operations.md) and both tracker adapters agree, that every shell script parses, that no conflict markers are left, and that the plugin validates (its own tests: `scripts/tests/check/run.sh`).
+Run `scripts/check.sh` before committing: it checks, in seconds and with no network, that `SKILL.md`, [`operations.md`](plugins/team-wayfinder/skills/team-wayfinder/operations.md) and both tracker adapters agree, that every shell script parses, that no conflict markers are left, and that the plugin validates (its own tests: `scripts/tests/check/run.sh`). `npm run check` runs those, their tests, and the type check and tests of `.sandcastle/`; the pre-commit hook runs the fast part.
+
+Agent workflows in `.github/workflows/` explore, implement and review issues and pull requests when they're labelled. Setting them up (secrets, labels, the optional browser) is in [`docs/agent-workflows.md`](docs/agent-workflows.md).
 
 ## Evals
 

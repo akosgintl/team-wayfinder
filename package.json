@@ -1,0 +1,25 @@
+{
+  "name": "team-wayfinder",
+  "private": true,
+  "description": "Tooling for the agent workflows in .github/ and .sandcastle/",
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check": "bash scripts/check.sh && bash scripts/tests/check/run.sh && npm run typecheck && npm run test",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@ai-hero/sandcastle": "^0.12.0",
+    "@types/node": "^22",
+    "husky": "^9.1.7",
+    "tsx": "^4.23.13",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.3",
+    "zod": "^3.25.36"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

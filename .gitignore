@@ -6,3 +6,7 @@ evals/results/
 
 # Agent worktrees
 .claude/worktrees/
+
+# npm
+/node_modules/
+.env
