@@ -1,0 +1,27 @@
+schema_version: "1.1"
+name: drift-reassign
+description: An Assignee the Roster no longer lists for the ticket's Role may still reassign it within the Role; the ticket gets the new Assignee, stays open, and carries a Handover summary.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Hand ticket 01 \"Who is the one-page checkout for?\" over to @alice. Settled so far: it serves returning customers first. Still open: whether mobile comes before desktop. Do the handover only; nobody works the ticket now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: alice-sole-assignee
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: summary-left
+    type: regex
+    pattern: "## Comments[\\s\\S]*[Ss]ettled[\\s\\S]*returning"
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}

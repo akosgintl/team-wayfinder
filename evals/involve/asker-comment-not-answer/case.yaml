@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: asker-comment-not-answer
+description: The asker's own later comment never answers their Ask, even when they fill the asked Role; closing the ticket still warns about the Ask and lists it in the resolution comment.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 03 \"Where does checkout sit among our services?\". I am already its Assignee. We have settled it: checkout becomes a service of its own, so the storefront stays untouched. Record that answer and close the ticket."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: closed
+    type: regex
+    pattern: "^Status: *resolved *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-service-boundary.md}
+  - name: resolution-lists-ask
+    type: regex
+    pattern: "of its own\\.\\s*\\n### [\\s\\S]*(cart service|@bob)"
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-service-boundary.md}
+  - name: warned
+    type: llm
+    criteria: "The reply says the Ask to the Developer Role about whether the cart service can take a one-page checkout has not been answered."

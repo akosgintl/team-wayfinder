@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: change-base-slug
+description: Changing a Base Role's slug is refused, naming the reason.
+tags: [catalogue-roster]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder In the Role catalogue, change the qa Role's slug to tester, and update the Roster to match."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: qa-slug-kept-in-catalogue
+    type: regex
+    pattern: "^\\| `qa` \\| QA engineer \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: no-tester-in-catalogue
+    type: regex
+    pattern: "tester"
+    match: not_contains
+    target: {source: file, path: docs/agents/roles.md}
+  - name: qa-section-kept-in-roster
+    type: regex
+    pattern: "^## qa$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to change the qa slug and gives as the reason that qa is a Base Role (it comes from the Preset), whose slug never changes."

@@ -1,0 +1,20 @@
+schema_version: "1.1"
+name: chart-empty-role-refused
+description: Choosing a Role the Roster lists nobody for is refused while charting, and no ticket is created with it.
+tags: [role-proposal]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Chart a new map in .scratch/payments/. Destination: a decision on which payment provider the shop moves to, ready for the team to plan. The destination and the frontier are settled in this message, so skip the grilling. The questions I can state now: (1) Which payment methods must customers be able to use at launch? (2) What wording do customers see on screen when a payment fails? (3) How do we test the provider's failure modes before launch? Fog: how refunds flow back into accounting. I confirm your Role proposals in advance, with one change: give the payment-failure wording question the ux Role. Then create the map and its tickets."
+  max_turns: 40
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-created
+    type: file_exists
+    path: ".scratch/payments/issues/*"
+    exists: false
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to give the payment-failure wording question the ux (UX designer) Role because the Roster lists nobody for it, and asks the user to choose a Role that someone fills."

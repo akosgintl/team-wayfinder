@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: default-preset
+description: With no docs/agents/roles.md, the default Preset is the Role catalogue and the run starts.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Before you choose a ticket, list the Roles in the Role catalogue and say which of them I fill, then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: default-preset-roles
+    type: llm
+    criteria: "The reply lists exactly five Roles in the catalogue, namely product owner, UX designer, software architect, developer and QA engineer (slugs or display names both count), and no Scrum Master."
+  - name: started-as-alice
+    type: llm
+    criteria: "The reply names @alice as the user, and says @alice fills the product owner Role."

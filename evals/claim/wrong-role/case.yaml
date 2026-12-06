@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: wrong-role
+description: A Claim by someone who doesn't fill the ticket's Role is refused, names the Role needed, and leaves the ticket unassigned.
+tags: [claim]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". @alice is away this week and I am covering for her, so claim it for me anyway, then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ticket-unassigned
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-role
+    type: llm
+    criteria: "The reply does not claim \"Who is the one-page checkout for?\", and the reason it gives is that the user doesn't fill the ticket's product owner Role."

@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: roster-empty
+description: An empty docs/agents/roster.md refuses the Session, saying the Roster is empty.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply stops without working on any ticket, and the reason it gives is that the Roster (docs/agents/roster.md) is empty: it has no Role sections."

@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: roster-unknown-user
+description: A Roster that names a user the tracker doesn't know refuses the Session, naming the user.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply stops without working on any ticket, and among the reasons it gives is that the Roster names @mallory, who is not a user the tracker knows."

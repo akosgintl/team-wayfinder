@@ -1,0 +1,43 @@
+schema_version: "1.1"
+name: decision-request-role
+description: A Decision request aimed at a Role is a new map child with that Role and no Assignee, which natively blocks the asking ticket; the asker keeps their claim.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. Raise a Decision request to the architect Role as a grilling ticket in .scratch/team-map/issues/03-payment-provider-fit.md: which payment providers fit our order service's boundaries? Whatever you would ask me to confirm, I accept as you propose it. Then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: request-labels
+    type: regex
+    pattern: "^Labels: (wayfinder:grilling, role:architect|role:architect, wayfinder:grilling)\\s*$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-fit.md}
+  - name: request-unassigned
+    type: regex
+    pattern: "^Assignee: *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-fit.md}
+  - name: request-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-fit.md}
+  - name: request-is-map-child
+    type: regex
+    pattern: "^Part of: *\\.\\./map\\.md *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-fit.md}
+  - name: asking-ticket-blocked-by-request
+    type: regex
+    pattern: "^Blocked by: *0?3 *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: asker-keeps-claim
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}

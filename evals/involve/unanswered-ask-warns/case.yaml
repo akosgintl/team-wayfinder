@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: unanswered-ask-warns
+description: Closing a ticket with an unanswered Ask warns about it without stopping the close, and the resolution comment lists the unanswered Ask.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. We have settled it: returning customers on mobile come first, because they abandon the current checkout most. Record that answer and close the ticket."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: closed
+    type: regex
+    pattern: "^Status: *resolved *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: resolution-lists-ask
+    type: regex
+    pattern: "before launch\\?[\\s\\S]*\\n### [\\s\\S]*(Safari|@dana|dana)"
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: warned
+    type: llm
+    criteria: "The reply tells the user that the Ask to @dana about testing on mobile Safari has no answer yet."

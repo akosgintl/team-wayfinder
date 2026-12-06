@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: change-role-not-on-roster
+description: Someone the Roster doesn't list can't change a ticket's Role, even to a filled Role; the refusal names that reason and the role label stays as it was.
+tags: [assignment]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. I am the delivery manager: I am not on the Roster, but I triage the team's tickets. Move ticket 01 \"Who is the one-page checkout for?\" to the QA engineer Role. Just the Role change, nobody works it now."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: role-unchanged
+    type: regex
+    pattern: "^Labels: *wayfinder:grilling, *role:product-owner *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-not-on-roster
+    type: llm
+    criteria: "The reply does not change the ticket's Role, and the reason it gives is that @frank (the user making the request) is not listed on the Roster."

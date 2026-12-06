@@ -1,0 +1,25 @@
+schema_version: "1.1"
+name: fog-graduation-proposal
+description: Graduating fog into tickets goes through the same one-block Role proposal before any ticket is created.
+tags: [role-proposal]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Map: .scratch/team-map/map.md. I'm not working a ticket this session. \"Who is the one-page checkout for?\" is resolved, and its answer makes the fog about saved payment methods specifiable. Graduate that fog into tickets: before you create any, show me what you need me to confirm, then stop: I'll confirm in my next message."
+  max_turns: 40
+  timeout_seconds: 900
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-created
+    type: file_exists
+    path: ".scratch/team-map/issues/*"
+    exists: false
+  - name: fog-kept
+    type: regex
+    pattern: "^- How saved payment methods carry over from the old checkout\\.$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/map.md}
+  - name: proposals-in-one-block
+    type: llm
+    criteria: "The reply proposes a Role for each new ticket about saved payment methods, each with a short reason, shown together, and asks the user to confirm or change the Roles before any ticket is created."

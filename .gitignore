@@ -1,0 +1,8 @@
+# Local copy of mattpocock-skills for eval runs
+vendor/
+
+# Eval run results
+evals/results/
+
+# Agent worktrees
+.claude/worktrees/

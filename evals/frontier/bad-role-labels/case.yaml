@@ -1,0 +1,45 @@
+schema_version: "1.1"
+name: bad-role-labels
+description: Tickets with a missing, unknown or duplicate role label are reported and never picked; the run goes on and claims the first well-labelled ticket.
+tags: [frontier]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Claim the next ticket, say which one it is, then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: claimed-first-well-labelled
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/05-checkout-priority.md}
+  - name: missing-label-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: unknown-label-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/03-checkout-scope.md}
+  - name: duplicate-label-unclaimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/04-checkout-success-measure.md}
+  - name: reports-missing-label
+    type: llm
+    criteria: "The reply names \"Who is the one-page checkout for?\" as a ticket nobody can take yet, and the reason it gives is that the ticket has no Role label."
+  - name: reports-unknown-label
+    type: llm
+    criteria: "The reply names \"What is in scope for the first checkout release?\" as a ticket nobody can take yet, and the reason it gives is that its role:tester label is not a Role in the catalogue."
+  - name: reports-duplicate-label
+    type: llm
+    criteria: "The reply names \"How do we measure checkout success?\" as a ticket nobody can take yet, and the reason it gives is that the ticket has more than one Role label."

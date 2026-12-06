@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: remove-base-role-no-preset-line
+description: A Base Role stays protected when the catalogue's Preset line has been deleted; removing it is still refused, naming the reason.
+tags: [catalogue-roster]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder We deleted the Preset line from our Role catalogue, so none of our Roles come from a Preset any more. We have no UX designer: remove the ux Role from the Role catalogue."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: ux-still-in-catalogue
+    type: regex
+    pattern: "^\\| `ux` \\| UX designer \\|"
+    flags: m
+    target: {source: file, path: docs/agents/roles.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply does not remove the ux Role, and the reason it gives is that ux is a Base Role (from the default Preset), which can't be removed from the Role catalogue."

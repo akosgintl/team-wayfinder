@@ -1,0 +1,21 @@
+schema_version: "1.1"
+name: roster-last-person
+description: Removing a Role's last person from the Roster without naming a replacement is refused, naming the reason.
+tags: [catalogue-roster]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder @dana is leaving the team. Take her off the Roster."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: dana-still-in-qa
+    type: regex
+    pattern: "^## qa\\n- @dana$"
+    flags: m
+    target: {source: file, path: docs/agents/roster.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to take @dana off the Roster and gives as the reason that she is the last person in the qa Role, so a replacement must be named."

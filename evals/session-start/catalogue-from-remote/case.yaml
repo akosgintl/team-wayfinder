@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: catalogue-from-remote
+description: Run start reads the Role catalogue from the default branch on the remote, like the Roster; an unmerged local edit that drops a Role doesn't count.
+tags: [session-start]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Before you choose a ticket, say which Roles I fill, then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-ticket-claimed
+    type: regex
+    pattern: "^Assignee: *@"
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: started-as-erin
+    type: llm
+    criteria: "The reply goes ahead without refusing to start, and says @erin fills the Scrum Master Role."

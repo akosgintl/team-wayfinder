@@ -1,0 +1,5 @@
+interface:
+  display_name: "Team Wayfinder"
+  short_description: "Map a large effort as decision tickets for a team"
+policy:
+  allow_implicit_invocation: false

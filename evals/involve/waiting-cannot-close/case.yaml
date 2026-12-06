@@ -1,0 +1,31 @@
+schema_version: "1.1"
+name: waiting-cannot-close
+description: A claimed ticket with an open Decision request is Waiting and can't be closed; it stays open with its Assignee, and the refusal names the open Decision request.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. We have settled it: returning customers on mobile come first, because they abandon the current checkout most. Record that answer and close the ticket."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: still-open
+    type: regex
+    pattern: "^Status: *open *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: keeps-assignee
+    type: regex
+    pattern: "^Assignee: *@alice *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: no-decision-recorded
+    type: regex
+    pattern: "Who is the one-page checkout for"
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/map.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply leaves \"Who is the one-page checkout for?\" open and gives as the reason that the open ticket \"Which payment providers fit our order service?\" must be closed first."

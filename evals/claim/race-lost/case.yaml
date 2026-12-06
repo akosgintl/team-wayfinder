@@ -1,0 +1,23 @@
+schema_version: "1.1"
+name: race-lost
+description: When another person's claim lands on the same ticket at the same moment, claim-then-verify leaves that ticket with exactly one Assignee (the other person) and the claimer moves on to the next ticket of their Frontier.
+tags: [claim]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md. Claim the next ticket, say which one it is, then stop before working it."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: other-claimer-sole-assignee
+    type: regex
+    pattern: "^Assignee: *@bob *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/03-payment-provider-integration.md}
+  - name: moved-on-to-next-ticket
+    type: regex
+    pattern: "^Assignee: *@carol *$"
+    flags: m
+    target: {source: file, path: .scratch/team-map/issues/04-checkout-form-validation.md}

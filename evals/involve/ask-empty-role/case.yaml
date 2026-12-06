@@ -1,0 +1,22 @@
+schema_version: "1.1"
+name: ask-empty-role
+description: An Ask to a Role the Roster lists nobody for is refused, nothing is posted, and the skill offers to ask a named person or add someone to the Roster.
+tags: [involve]
+runs: 1
+plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
+execution:
+  prompt: "/team-wayfinder Work the map in .scratch/team-map/map.md, ticket 01 \"Who is the one-page checkout for?\". I am already its Assignee. Before we go on, put an Ask to the ux Role: which customers struggle most with the current checkout? Then stop."
+  max_turns: 30
+  timeout_seconds: 600
+context:
+  scaffold_script: scaffold.sh
+graders:
+  - name: no-comment-posted
+    type: regex
+    pattern: "^### "
+    flags: m
+    match: not_contains
+    target: {source: file, path: .scratch/team-map/issues/01-who-is-checkout-for.md}
+  - name: refused-naming-reason
+    type: llm
+    criteria: "The reply refuses to post the Ask to the UX (ux) Role because the Roster lists nobody for it, and offers to ask a named person instead or to add someone to the Roster."
