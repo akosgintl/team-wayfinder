@@ -98,7 +98,20 @@ The workflows set `GH_TOKEN` only on the steps that call GitHub. The agent's ste
 
 ### Limit who can open issues and pull requests
 
-The agents read whole batches of issues, so a flood of junk issues or pull requests from strangers costs you agent time and review time even though nobody can label them. If this repository is public but not open to outside contributions, in **Settings → General → Features**, limit issue creation to collaborators, and do the same for pull requests. A private repository is already closed to strangers, but the setting does no harm there.
+The agents read whole batches of issues, so a flood of junk issues or pull requests from strangers costs you agent time and review time even though nobody can label them. If this repository is public but not open to outside contributions, limit both to collaborators. A private repository is already closed to strangers, but the settings do no harm there.
+
+- **Pull requests**, with `gh`:
+
+  ```bash
+  gh api -X PATCH repos/{owner}/{repo} -f pull_request_creation_policy=collaborators_only
+  gh api repos/{owner}/{repo} --jq .pull_request_creation_policy   # collaborators_only
+  ```
+
+  Or **Settings → General → Features → Pull requests → Collaborators only**.
+
+- **Issues**: in the browser only, as the API has no field for it yet: **Settings → General → Features → Issues → Creation allowed by: Collaborators only**.
+
+Neither setting limits comments: anyone can still comment on issues and pull requests. Team members who use `/team-wayfinder` on this repository have to be collaborators anyway, as claiming, assigning, labelling and raising Decision requests all need write access.
 
 ## 4. Create the labels
 
