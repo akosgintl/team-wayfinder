@@ -1,0 +1,6 @@
+{
+  "name": "team-wayfinder",
+  "version": "0.0.1",
+  "description": "Test input for scripts/check.sh.",
+  "skills": ["./skills/team-wayfinder"]
+}
