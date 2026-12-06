@@ -40,7 +40,7 @@ Used by `/team-wayfinder`. Each operation's inputs appear as `<input>`: `<ticket
   - Remove yourself: delete your identity (and its comma) from the `Assignee:` line, keeping the others.
 - **Read a file from the default branch on the remote**: when `.tracker/remote/` exists, it holds the default branch on the remote: read `.tracker/remote/<path>` (e.g. `.tracker/remote/docs/agents/roster.md`), and a file missing there is absent. When `.tracker/remote/` doesn't exist, this tracker has no remote: read `<path>` as it is.
 - **Read a ticket's `role:` labels**: the `role:<slug>` entries on the `Labels:` line of `<ticket>`.
-- **Per-person Frontier**: the Frontier of `<map>` (see "Wayfinding operations"), each ticket with the `role:` labels on its `Labels:` line. The person's Frontier keeps each ticket whose `Labels:` line has exactly one `role:` label, with a slug in `<roles>`. Keep file-number order.
+- **Per-person Frontier**: the Frontier of `<map>` (see "Wayfinding operations"), keeping each ticket whose `Labels:` line has exactly one `role:` label, with a slug in `<roles>`. Keep file-number order.
 - **List a Role's open tickets**: every `.scratch/*/issues/*.md` file whose `Labels:` line has `role:<slug>` and whose `Status:` is `open`.
 - **Save a change to the Role catalogue or Roster**: edit `<file>` (`docs/agents/roles.md` or `docs/agents/roster.md`) in place.
 - **Set a ticket's Role**: the `Labels:` line of `<ticket>` holds exactly one `role:<slug>` beside its `wayfinder:<type>`, e.g. `Labels: wayfinder:grilling, role:qa`. Write it when you create the ticket; to change it, replace the one `role:` entry with `role:<slug>`, keeping `wayfinder:<type>`, e.g. `Labels: wayfinder:grilling, role:qa` becomes `Labels: wayfinder:grilling, role:architect`.

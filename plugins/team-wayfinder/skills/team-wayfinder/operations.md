@@ -54,8 +54,8 @@ Intent: know the ticket's Role, and spot a bad label.
 ## Per-person Frontier
 
 Inputs: map, roles
-Returns: the map's Frontier in map order, each ticket with its `role:` labels; and of those, the person's Frontier: each ticket with exactly one `role:` label, its slug in `roles`.
-Intent: pick the next ticket for this person, and report the Frontier's bad-label tickets.
+Returns: the person's Frontier: the map's Frontier tickets with exactly one `role:` label, its slug in `roles`, in map order.
+Intent: pick the next ticket for this person.
 
 ## List a Role's open tickets
 
