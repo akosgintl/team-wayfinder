@@ -45,6 +45,10 @@ Codex has no plugin dependencies, so install by hand:
 
 Nothing team-specific is enforced on Codex; it works at a basic level.
 
+## Development
+
+Run `scripts/check.sh` before committing: it checks, in seconds and with no network, that `SKILL.md`, [`operations.md`](plugins/team-wayfinder/skills/team-wayfinder/operations.md) and both tracker adapters agree, that every shell script parses, that no conflict markers are left, and that the plugin validates (its own tests: `scripts/tests/check/run.sh`).
+
 ## Evals
 
 The skill's rules are tested by `claude plugin eval` scenarios in [`evals/`](evals/README.md), at the repo root next to the plugin rather than inside it, because an eval case can't load a plugin directory that contains the case. Run `scripts/vendor-mattpocock-skills.sh` once, then `scripts/run-evals.sh`.
