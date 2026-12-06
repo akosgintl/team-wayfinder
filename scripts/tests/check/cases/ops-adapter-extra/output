@@ -1,0 +1,1 @@
+FAIL operations: evals/fixtures/base/docs/agents/issue-tracker.md implements "Frobnicate a ticket", which operations.md does not list

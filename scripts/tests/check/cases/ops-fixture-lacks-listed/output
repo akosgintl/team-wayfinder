@@ -1,0 +1,1 @@
+FAIL operations: evals/fixtures/base/docs/agents/issue-tracker.md does not implement "Read a ticket's `role:` labels"

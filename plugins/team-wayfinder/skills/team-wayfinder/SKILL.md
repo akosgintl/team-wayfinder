@@ -29,7 +29,7 @@ The map is a single issue on this repo's issue tracker, labelled `wayfinder:map`
 
 The map is an **index**, not a store. It lists the decisions made and points at the tickets that hold their detail; a decision lives in exactly one place, its ticket, so the map never restates it, only gists it and links.
 
-**Where the map, its child tickets, blocking, and Frontier queries physically live is tracker-specific.** The tracker doc is `docs/agents/issue-tracker.md`, unless you were pointed at another. If there is none, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them, and its "Team wayfinding operations" section for the Role operations this skill adds: each quoted operation name below, such as "Claim, then verify", is one of those. If no tracker has been provided, default to the local-markdown tracker.
+**Where the map, its child tickets, blocking, and Frontier queries physically live is tracker-specific.** The tracker doc is `docs/agents/issue-tracker.md`, unless you were pointed at another. If there is none, tell the user to run `/setup-matt-pocock-skills`. Consult the tracker doc's "Wayfinding operations" section for how _this_ repo expresses them, and its "Team wayfinding operations" section for the Role operations this skill adds: each quoted operation name below, such as "Claim, then verify", is one of those, and [operations.md](operations.md) lists its inputs and what it returns or changes. If no tracker has been provided, default to the local-markdown tracker.
 
 ### The map body
 

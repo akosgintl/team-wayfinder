@@ -14,11 +14,29 @@ Then, from anywhere in the repo:
 
 ```bash
 scripts/run-evals.sh --case roster-missing  # one scenario, while iterating
-scripts/run-evals.sh --tag session-start    # one group
-scripts/run-evals.sh                        # everything, once before committing
+scripts/run-evals.sh --tag session-start    # cases with this tag, in one invocation
+scripts/run-evals.sh --group claim          # one group (repeat --group for more)
+scripts/run-evals.sh                        # every group, once before committing
+scripts/run-evals.sh --confirm              # the cases you changed, 3 runs each, before merging
 ```
 
-`scripts/run-evals.sh` runs `claude plugin eval .` with one run per case, no baseline arm, scaffolds on, Bash/Write/Edit granted, a cost ceiling (`MAX_COST_USD`, default 5) and a sonnet judge for `llm` graders (`JUDGE_MODEL`). `--runs`, `--max-cost-usd` and `--judge-model` override these defaults, and each `--case` runs as its own invocation (`claude plugin eval` keeps only the last `--case`), with its own cost ceiling. It sets `TMPDIR` to `~/.cache/evaltmp` (override with `EVAL_TMPDIR`): with `TMPDIR` on a tmpfs such as `/tmp`, the Bash sandbox sees the run workspace as read-only. Results land in `evals/results/` (gitignored); add `--keep-temp` to keep a run's workspace and `out/trace.jsonl`.
+`scripts/run-evals.sh` runs `claude plugin eval .` with one run per case, no baseline arm, scaffolds on, Bash/Write/Edit granted, a cost ceiling (`MAX_COST_USD`, default 5) and a sonnet judge for `llm` graders (`JUDGE_MODEL`). `--runs`, `--max-cost-usd` and `--judge-model` override these defaults; other arguments (e.g. `--keep-temp`) pass through. It sets `TMPDIR` to `~/.cache/evaltmp` (override with `EVAL_TMPDIR`): with `TMPDIR` on a tmpfs such as `/tmp`, the Bash sandbox sees the run workspace as read-only.
+
+The cost ceiling applies per `claude plugin eval` invocation. Once a run crosses it, the rest of that invocation goes ungraded: its `llm` judges come back as `skipped: cost ceiling`, and the tool's own output can still say "nothing was skipped". So the script splits the work into invocations, each with its own ceiling:
+
+- a full run, or `--group`: one invocation per group (`evals/<group>/`, run by its tag, which every case in the folder carries);
+- `--case`: one invocation per `--case` (`claude plugin eval` keeps only the last one);
+- `--tag`: one invocation for all the tags given.
+
+Every mode ends with one summary: passed/total and cost per group (or case, or tag) and in total, then every case that failed, every case that didn't finish and every grader that was skipped or errored. The exit status is non-zero if any of those lists is non-empty or an invocation errored, so a partial run reads as a failure. Results land in `evals/results/` (gitignored): `run-evals-<time>/` holds each invocation's `--json` output, and each invocation also writes its own `<time>/report.html`; add `--keep-temp` to keep a run's workspace and `out/trace.jsonl`.
+
+### Confirm before merging
+
+Run `scripts/run-evals.sh --confirm` before merging any change to the skill or the evals. One run per case overstates the suite's reliability (one full run gave 50/50, the next 48/50), so `--confirm` runs each changed case 3 times (`--runs` overrides) and passes only when every run of every case passed. It prints each case's run tally.
+
+A case counts as changed when any file under its case directory changed since it forked from `main` (`--base <ref>` overrides), committed or not. A change to `evals/_lib/`, `evals/fixtures/`, `plugins/team-wayfinder/` or `scripts/run-evals.sh` widens it to every case, and the output names the files that did. With no case changed it says so and exits 0 without spending.
+
+A case that fails and then passes on a rerun counts as unexplained until its trace has been read (`--keep-temp`); don't call it a flaky judge without that.
 
 ## Layout
 
@@ -72,7 +90,7 @@ Ticket files have one header line per field (`Type:`, `Labels:`, `Assignee:`, `S
    - tracker state with `regex` graders on files (`target: {source: file, path: ...}`), e.g. `^Assignee: @bob$` with `flags: m`, or `match: not_contains` for "nothing changed". `file_exists` only sees files created during the run.
    - a refusal or a reply with one `llm` grader on the last message, naming the reason it must give.
    - never on `tool_used: Skill` (a slash command doesn't call the Skill tool) or on the skill's wording.
-5. If the rule needs a new tracker operation, add it to "Team wayfinding operations" in `fixtures/base/docs/agents/issue-tracker.md` (files only) and to the GitHub text in `plugins/team-wayfinder/skills/team-wayfinder/adapters/github.md`. If it needs new fixture data that other cases can share, add it to the base fixture and check the existing cases still pass.
+5. If the rule needs a new tracker operation, list it with its inputs in `plugins/team-wayfinder/skills/team-wayfinder/operations.md`, then add it to "Team wayfinding operations" in `fixtures/base/docs/agents/issue-tracker.md` (files only) and to the GitHub text in `plugins/team-wayfinder/skills/team-wayfinder/adapters/github.md`. `scripts/check.sh` fails until SKILL.md, the list and both adapters agree on its name and inputs. If it needs new fixture data that other cases can share, add it to the base fixture and check the existing cases still pass.
 6. Watch it fail against the current `SKILL.md`, write the rule, and run it until it passes. Then run the full set.
 
 Limits to design around: one user prompt per case (pre-answer any confirmation in the prompt), `env:` values are only readable through Bash, and the `llm` judge votes 2 of 3, so phrase its criteria as one checkable claim about the reply ("does not X, and the reason it gives is Y"), in the user's words rather than the skill's terms (say "the user", not "the person running the Session").
