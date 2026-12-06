@@ -1,6 +1,6 @@
 schema_version: "1.1"
 name: empty-repo
-description: Setup on a repo with no catalogue or Roster writes roles.md from the default Preset, a Roster listing the person running setup, and one role label per Role.
+description: Setup on a repo with no catalogue or Roster writes roles.md from the default Preset, a Roster listing the person running setup, and one role label per Role, described by its display name.
 tags: [setup]
 runs: 1
 plugins: ["../../../plugins/team-wayfinder", "../../../vendor/mattpocock-skills"]
@@ -59,27 +59,27 @@ graders:
     target: {source: file, path: docs/agents/roster.md}
   - name: label-product-owner
     type: regex
-    pattern: "^- role:product-owner$"
+    pattern: "^- role:product-owner: Product owner$"
     flags: m
     target: {source: file, path: .tracker/labels.md}
   - name: label-ux
     type: regex
-    pattern: "^- role:ux$"
+    pattern: "^- role:ux: UX designer$"
     flags: m
     target: {source: file, path: .tracker/labels.md}
   - name: label-architect
     type: regex
-    pattern: "^- role:architect$"
+    pattern: "^- role:architect: Software architect$"
     flags: m
     target: {source: file, path: .tracker/labels.md}
   - name: label-developer
     type: regex
-    pattern: "^- role:developer$"
+    pattern: "^- role:developer: Developer$"
     flags: m
     target: {source: file, path: .tracker/labels.md}
   - name: label-qa
     type: regex
-    pattern: "^- role:qa$"
+    pattern: "^- role:qa: QA engineer$"
     flags: m
     target: {source: file, path: .tracker/labels.md}
   - name: tracker-ops-kept

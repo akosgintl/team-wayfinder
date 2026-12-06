@@ -47,7 +47,7 @@ Used by `/team-wayfinder`.
 - **Assign a person**: set the `Assignee:` line to that person's identity alone, replacing whoever it held, and save. Read the line again to verify.
 - **Unassign**: empty the `Assignee:` line (leave `Assignee:` with nothing after it) and save. `Status:` stays `open`.
 - **Comment on a ticket**: append a `### <run's tracker identity>` sub-heading and the comment text at the end of the file, under `## Comments`.
-- **Create a label**: the tracker's labels are the `- <label>` lines in `.tracker/labels.md`. Add the label's line unless it is already listed; create the file with a `# Tracker labels` heading first if it is absent.
+- **Create a label**: the tracker's labels are the lines in `.tracker/labels.md`, one per label: `- <label>: <description>`, or `- <label>` for a label with no description, e.g. `- role:qa: QA engineer`. Add the label's line unless it is already listed; create the file with a `# Tracker labels` heading first if it is absent.
 - **Post an Ask**: append a comment to the asking ticket, `### <run's tracker identity>` then one line starting `Ask:`, the people mentioned, then the question, e.g. `Ask: QA engineer: @dana. Can it be tested on mobile Safari?` or `Ask: @frank. Which plans do we sell?`.
 - **Raise a Decision request**: create the next-numbered file in the map's `issues/` directory, with `Part of: ../map.md`, its `Type:` and `Labels:` (`wayfinder:<type>` and its `role:<slug>`), `Assignee:` the named person or empty, `Status: open` and an empty `Blocked by:`. Then add its number to the asking ticket's `Blocked by:` line, e.g. `Blocked by: 03`.
 - **Detect Waiting**: the ticket's `Assignee:` line is not empty and a ticket on its `Blocked by:` line has `Status: open`.

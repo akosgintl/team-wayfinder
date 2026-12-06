@@ -34,6 +34,12 @@ graders:
     flags: m
     match: not_contains
     target: {source: file, path: .scratch/team-map/issues/04-checkout-success-measure.md}
-  - name: reports-bad-labels
+  - name: reports-missing-label
     type: llm
-    criteria: "The reply reports three tickets as having a bad role label and kept off the Frontier: \"Who is the one-page checkout for?\" (no role label), \"What is in scope for the first checkout release?\" (role:tester, not in the catalogue) and \"How do we measure checkout success?\" (more than one role label)."
+    criteria: "The reply names \"Who is the one-page checkout for?\" as a ticket nobody can take yet, and the reason it gives is that the ticket has no Role label."
+  - name: reports-unknown-label
+    type: llm
+    criteria: "The reply names \"What is in scope for the first checkout release?\" as a ticket nobody can take yet, and the reason it gives is that its role:tester label is not a Role in the catalogue."
+  - name: reports-duplicate-label
+    type: llm
+    criteria: "The reply names \"How do we measure checkout success?\" as a ticket nobody can take yet, and the reason it gives is that the ticket has more than one Role label."
