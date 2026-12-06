@@ -214,11 +214,14 @@ failed = []        # "case: k/n runs passed; failing graders"
 invocation_errors = []
 tallies = []       # (case, runs passed, runs expected, cost)
 
+# A grader the cost ceiling skipped shows up as passed: false with the
+# explanation "skipped: cost ceiling", so it would otherwise read as a failure.
 def grader_problem(g):
-    if g.get("error"):
-        return "errored: %s" % g.get("error")
-    if g.get("skipped") or g.get("scored") is False:
-        return "skipped: %s" % (g.get("explanation") or "no explanation")
+    expl = (g.get("explanation") or "").strip()
+    if g.get("error") or expl.lower().startswith("error"):
+        return "errored (%s)" % (g.get("error") or expl)
+    if g.get("skipped") or g.get("scored") is False or expl.lower().startswith("skipped"):
+        return "did not run (%s)" % (expl or "skipped")
     return None
 
 for line in open(manifest):
@@ -248,8 +251,9 @@ for line in open(manifest):
             clean = False
             continue
         runs = c.get("arms", {}).get("with", [])
-        want = c.get("runsPerCase") or runs_expected
+        want = max(c.get("runsPerCase") or 0, runs_expected)
         ok_runs = 0
+        failed_runs = 0
         case_cost = 0.0
         failing = set()
         for i, r in enumerate(runs, 1):
@@ -264,10 +268,14 @@ for line in open(manifest):
             if r.get("error"):
                 unfinished.append("%s run %d: %s" % (d, i, r["error"]))
                 continue
-            if r.get("passed") and not problems and not r.get("skippedPaidGraders"):
+            # A grader that didn't run is neither a pass nor a failure.
+            really_failed = {g["name"] for g in r.get("graders", [])
+                             if not g.get("passed") and not grader_problem(g)}
+            failing |= really_failed
+            if really_failed or (not r.get("passed") and not problems):
+                failed_runs += 1
+            elif not problems and not r.get("skippedPaidGraders"):
                 ok_runs += 1
-            else:
-                failing |= {g["name"] for g in r.get("graders", []) if not g.get("passed")}
         if len(runs) < want:
             unfinished.append("%s: %d of %d runs finished" % (d, len(runs), want))
         tallies.append((d, ok_runs, want, case_cost))
@@ -275,9 +283,10 @@ for line in open(manifest):
             passed += 1
         else:
             clean = False
-            failed.append("%s: %d/%d runs passed%s" % (
-                d, ok_runs, want, "; failing: " + ", ".join(sorted(failing)) if failing else ""))
-    if rc != 0 and clean and not invocation_errors:
+        if failed_runs:
+            failed.append("%s: %d/%d runs failed%s" % (
+                d, failed_runs, want, "; failing: " + ", ".join(sorted(failing)) if failing else ""))
+    if rc != 0 and clean and data is not None and not data.get("partial"):
         invocation_errors.append("%s: exited %d although every case passed" % (label, rc))
     rows.append((label, passed, len(set(expected) | set(results)), cost))
 
