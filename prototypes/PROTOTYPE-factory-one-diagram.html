@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROTOTYPE (throwaway): the factory in six small diagrams</title>
+<title>PROTOTYPE (throwaway): the factory in seven small diagrams</title>
 <!--
   PROTOTYPE, throwaway. Ticket: "Prototype: the whole factory on one diagram" (akosgintl/team-wayfinder#47).
   Round 3. Earlier rounds are in this branch's history. Round 1 (three dense views) is in this branch's history; the verdict was "too much per diagram".
-  Plan: six diagrams, one question each, switchable via ?d=1..6, the bottom bar, or the arrow keys.
+  Plan: seven diagrams, one question each, switchable via ?d=1..7, the bottom bar, or the arrow keys.
   Parked on purpose: CI, CD, observability details.
 -->
 <style>
@@ -57,11 +57,11 @@ function curve(d){ out.push(`<path d="${d}" fill="none" stroke="#475067" stroke-
 
 const D = [
 { tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','both','agent','script','svc','ext'],
-  n:'In chat, a person and an agent work together in a session. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; the work usually happens in chat.',
+  n:'In chat, people and an agent work together. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; the work usually happens in chat.',
   f(){
     N('ppl',30,62,190,100,'People','work with each other\nand with agents','human');
-    N('chat',320,25,220,174,'','','svc'); out.push('<text class="t" text-anchor="middle" x="430" y="52">Chat</text>');
-    N('ses',335,66,190,120,'Person + agent','in one session:\nwayfinder, grilling,\ngrill-with-docs,\nprototype','both');
+    N('chat',320,20,220,184,'','','svc'); out.push('<text class="t" text-anchor="middle" x="430" y="44">Chat</text>');
+    N('ses',333,56,194,66,'One person + agent','wayfinder, grilling,\ngrill-with-docs','both'); N('ses2',333,128,194,66,'Team + @agent','ask, hand over a job,\ngrill a ticket','both');
     N('trk',660,62,240,100,'Ticket tracker','every task and its state,\nfor people and agents','svc');
     N('src',1010,62,170,100,'Ticket sources','customer requests,\nbugs, incidents','ext');
     N('gr',320,260,220,86,'Graph','which step\ncomes next');
@@ -164,6 +164,18 @@ const D = [
     N('i',945,60,105,80,'QA','accepts it','ext'); N('j',1085,60,105,80,'PM','releases it','ext');
     const z=(p,q,o)=>E([p,q],o);
     z('a.b','d.t:-30'); z('d.t:30','b.b:-80'); z([342,140],[342,215],{both:1}); z('sp.r','e.t'); z('e.t:45','c.b:-30'); z('c.b:40','f.t:-30'); z('f.t:40','g.b:-30'); z('g.b:40','h.t:-20'); z('h.t:30','i.b'); z('i.r','j.l');
+  }},
+{ tab:'Chat', h:'7. Chat', q:'How do people and agents work together in chat?', H:540, key:['both','svc'],
+  n:'Chat is where the talking happens, the ticket tracker is where the result is kept. So a job handed over in chat becomes a ticket first, and the Orchestrator picks it up from there.',
+  f(){
+    const rows=[
+      ['One person + agent','a direct channel,\na long conversation','“Let’s work through this idea.”','wayfinder, grilling, grill-with-docs, prototype','SPEC, decisions,\ntickets'],
+      ['Team + @agent','a shared channel,\nthe agent is mentioned','“@agent why did this fail? Please fix it.”','ask a question, or hand over a job','a new ticket,\nif it is a job'],
+      ['Ticket thread','people + @agent\naround one ticket','“@agent grill us on this ticket.”','grill it together, decide, approve','the decision,\non that ticket']];
+    rows.forEach(([t,s,m,u,o],i)=>{ const y=40+i*160;
+      N('r'+i,30,y,220,110,t,s,'both'); N('m'+i,320,y,370,110,m,u);
+      E([`r${i}.r`,`m${i}.l`]); E([`m${i}.r`,[930,y+55]],{label:o,at:[808,y+28]}); });
+    N('tk',930,40,240,430,'Ticket tracker','nothing important\nstays only in chat','svc');
   }},
 ];
 const tabs=document.getElementById('sw'), $=i=>document.getElementById(i); let cur=0;
