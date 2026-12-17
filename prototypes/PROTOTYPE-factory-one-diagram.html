@@ -5,7 +5,7 @@
 <title>PROTOTYPE (throwaway): the factory in six small diagrams</title>
 <!--
   PROTOTYPE, throwaway. Ticket: "Prototype: the whole factory on one diagram" (akosgintl/team-wayfinder#47).
-  Round 2. Round 1 (three dense views) is in this branch's history; the verdict was "too much per diagram".
+  Round 3. Earlier rounds are in this branch's history. Round 1 (three dense views) is in this branch's history; the verdict was "too much per diagram".
   Plan: six diagrams, one question each, switchable via ?d=1..6, the bottom bar, or the arrow keys.
   Parked on purpose: CI, CD, observability details.
 -->
@@ -31,8 +31,8 @@
 </main><div id="sw"></div>
 <script>
 const COL = { human:['#fff4d6','#d9a520'], agent:['#ebe5ff','#7a5af0'], both:['#fff4d6','#7a5af0'], script:['#dff4ea','#2f9e6b'],
-  svc:['#e8f1ff','#4a80d4'], plain:['#ffffff','#98a2b3'], ext:['#f4f4f5','#98a2b3'], fog:['#f4f4f5','#98a2b3'], group:['#fbfbfd','#c3c9d4'], gate:['#fff4d6','#d9a520'] };
-const KEYTXT = { human:'a human does it', both:'a human with an agent', agent:'an agent alone (AFK)', script:'a script, no model', svc:'a service', ext:'outside the factory, or not designed yet' };
+  svc:['#e8f1ff','#4a80d4'], plain:['#ffffff','#98a2b3'], ext:['#f4f4f5','#98a2b3'], fog:['#f4f4f5','#98a2b3'], group:['#fbfbfd','#c3c9d4'], gate:['#fff4d6','#d9a520'], art:['#ffffff','#1d2330'] };
+const KEYTXT = { human:'a human does it', both:'a human with an agent', agent:'an agent alone (AFK)', script:'a script, no model', svc:'a service', ext:'outside the factory, or not designed yet', art:'what comes out' };
 let B, out;
 // node: id, x, y, w, h, title, sub (\n = new line), kind
 function N(id,x,y,w,h,title,sub='',k='plain'){
@@ -56,103 +56,114 @@ function L(t,x,y,a='middle'){ t.split('\n').forEach((l,i)=>out.push(`<text class
 function curve(d){ out.push(`<path d="${d}" fill="none" stroke="#475067" stroke-width="1.6" marker-end="url(#a)"/>`); }
 
 const D = [
-{ tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','agent','script','svc','ext'],
-  n:'A Human Task is a ticket assigned to a person, so it lives in the tracker and not on a runner. The Orchestrator only decides and starts things: the push is the Agent Task’s last step, and the PR is opened by a Script Task.',
+{ tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','both','agent','script','svc','ext'],
+  n:'In chat, a person and an agent work together in a session. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; the work usually happens in chat.',
   f(){
-    N('ppl',30,50,190,100,'People','work with each other\nand with agents','human');
-    N('chat',330,50,190,100,'Chat','where people\nget their work done','svc');
-    N('trk',640,50,240,100,'Ticket tracker','every task and its state,\nfor people and agents','svc');
-    N('src',1000,50,180,100,'Ticket sources','customer requests,\nbugs, incidents','ext');
-    N('gr',330,250,190,90,'Graph','which step\ncomes next');
-    N('orc',640,250,240,90,'Orchestrator','watches tickets,\ntakes the next step','svc');
-    N('run',330,430,550,140,'Runner','','group');
-    N('ag',350,470,250,84,'Agent Task','research, prototype,\nimplement, code-review','agent');
-    N('sc',620,470,240,84,'Script Task','open PR, merge,\npublish tickets','script');
-    N('git',330,620,550,56,'Git host','','svc');
-    N('obs',1000,250,180,426,'Observability\nplatform','telemetry\nmetrics\ncost\nfactory state','svc');
-    E(['ppl.r','chat.l'],{both:1}); E(['chat.r','trk.l'],{both:1,label:'create, answer,\ndecide',at:[580,72]});
+    N('ppl',30,62,190,100,'People','work with each other\nand with agents','human');
+    N('chat',320,25,220,174,'','','svc'); out.push('<text class="t" text-anchor="middle" x="430" y="52">Chat</text>');
+    N('ses',335,66,190,120,'Person + agent','in one session:\nwayfinder, grilling,\ngrill-with-docs,\nprototype','both');
+    N('trk',660,62,240,100,'Ticket tracker','every task and its state,\nfor people and agents','svc');
+    N('src',1010,62,170,100,'Ticket sources','customer requests,\nbugs, incidents','ext');
+    N('gr',320,260,220,86,'Graph','which step\ncomes next');
+    N('orc',660,260,240,86,'Orchestrator','watches tickets,\ntakes the next step','svc');
+    N('run',320,430,580,140,'Runner','','group');
+    N('ag',340,470,265,84,'Agent Task','research, implement,\ncode-review','agent');
+    N('sc',625,470,255,84,'Script Task','open PR, merge,\npublish tickets','script');
+    N('git',320,620,580,56,'Git host','','svc');
+    N('obs',1010,260,170,416,'Observability\nplatform','telemetry\nmetrics\ncost\nfactory state','svc');
+    E(['ppl.r','chat.l'],{both:1}); E(['chat.r','trk.l'],{both:1,label:'create, answer,\ndecide',at:[600,76]});
     E(['src.l','trk.r'],{label:'create tickets'});
-    E(['trk.b:-50','orc.t:-50'],{label:'ticket changed',at:[682,205],anchor:'end'});
-    E(['orc.t:50','trk.b:50'],{label:'new state,\nHuman Task',at:[818,197],anchor:'start'});
+    E(['trk.b:-50','orc.t:-50'],{label:'ticket changed',at:[720,216],anchor:'end'});
+    E(['orc.t:50','trk.b:50'],{label:'new state,\nHuman Task',at:[838,208],anchor:'start'});
     E(['gr.r','orc.l'],{label:'rules'});
-    E(['orc.b',[760,430]],{label:'starts',at:[770,390],anchor:'start'});
-    E(['ag.b',[475,620]],{label:'push branch',at:[485,600],anchor:'start'}); E(['sc.b',[740,620]],{label:'PR, merge',at:[750,600],anchor:'start'});
+    E(['orc.b',[780,430]],{label:'starts',at:[790,393],anchor:'start'});
+    E(['ag.b',[472.5,620]],{label:'push branch',at:[483,600],anchor:'start'}); E(['sc.b',[752.5,620]],{label:'PR, merge',at:[763,600],anchor:'start'});
     E(['ppl.b',[125,648],'git.l'],{label:'developers\nreview PRs',at:[137,400],anchor:'start'});
-    E(['orc.r',[1000,295]],{dash:1}); E(['run.r',[1000,500]],{dash:1,label:'telemetry'});
+    E(['orc.r',[1010,303]],{dash:1}); E(['run.r',[1010,500]],{dash:1,label:'telemetry'});
   }},
 { tab:'Workspace', h:'2. Workspace', q:'What lives in which repo?', H:610, key:[],
-  n:'The same folder layout on a laptop and on a runner. A run clones the Home Repo first, then only the Child Repos its ticket touches.',
+  n:'Child Repos are git clones you work in. The Playbook is an installed package: to change it, change the Playbook itself, then move each Home Repo to the new version when it is ready.',
   f(){
-    N('pb',30,60,270,250,'Playbook','the same for every client\n\nskills\ntask definitions\ncoding standards\nfactory glossary\nadapters','svc');
-    N('hr',440,40,730,410,'Home Repo','one per client or product','group');
-    N('own',465,120,270,300,'Only this product','\ngraph\nproduct glossary\nADRs and docs\nlist of Child Repos');
-    N('rp',770,120,375,300,'repos/','the code, and what only runs there; each its own git clone','group');
-    N('c1',795,190,325,60,'Child Repo: backend','code','svc'); N('c2',795,262,325,60,'Child Repo: frontend','code','svc'); N('c3',795,334,325,60,'Child Repo: e2e','cross-repo tests','svc');
-    N('h2',440,500,730,70,'Another client’s Home Repo','same Playbook, its own content','ext');
-    E(['pb.r',[440,185]],{label:'pinned version',at:[370,175]});
-    E(['pb.b',[165,535],'h2.l'],{label:'pinned version',at:[300,525]});
-    E([[735,270],[770,270]]);
+    N('pb',30,150,280,270,'Playbook','the same for every\nclient and product\n\nskills\ntask definitions\ncoding standards\nfactory glossary\nadapters','svc');
+    N('hr',440,30,730,420,'Home Repo','one per client or product','group');
+    N('own',465,100,270,170,'Only this client or product','graph\nproduct glossary\nADRs and docs\nlist of Child Repos');
+    N('pbi',465,300,270,120,'Playbook, installed','one pinned version,\nnot edited here','svc');
+    N('rp',790,100,355,320,'repos/','git clones, each with its own history','group');
+    N('c1',815,172,305,66,'Child Repo: backend','code'); N('c2',815,254,305,66,'Child Repo: frontend','code'); N('c3',815,336,305,66,'Child Repo: e2e','cross-repo tests');
+    N('h2',440,500,730,70,'Another client’s or product’s Home Repo','same Playbook, its own content','ext');
+    E(['pb.r:75','pbi.l'],{label:'install',at:[375,350]});
+    E(['pb.b',[170,535],'h2.l'],{label:'install',at:[300,525]});
+    E(['own.r',[790,185]],{label:'clone',at:[762,177]});
   }},
-{ tab:'Idea to tickets', h:'3. From idea to tickets', q:'How does an idea become work an agent can pick up?', H:500, key:['human','both','agent'],
-  n:'Names are the skills that do the step. A small bug can skip the spec: its triage report is enough to go straight to to-tickets.',
+{ tab:'Idea to tickets', h:'3. From idea to tickets', q:'How does an idea become work an agent can pick up?', H:510, key:['human','both','agent','art'],
+  n:'The SPEC says where we want to get, the tickets say how we get there. A small bug can skip the SPEC: its triage report is enough.',
   f(){
     N('i',20,205,130,90,'Ticket','idea, bug,\nrequest');
     N('g',190,180,170,140,'How\nclear is it?','','gate');
     N('gd',430,50,280,80,'grill-with-docs','one conversation settles it','both');
-    N('wf',410,190,320,275,'wayfinder','many sessions, one question each','group');
-    N('w1',435,252,270,52,'grilling','','both'); N('w2',435,318,270,52,'prototype','','both'); N('w3',435,384,270,52,'research','','agent');
-    N('sp',800,205,150,90,'to-spec','one spec','both');
-    N('tt',1010,205,165,90,'to-tickets','small tickets with\nblocking links','agent');
-    N('ap',1010,370,165,80,'Plan approval','Architect','human');
+    N('wf',410,190,320,285,'wayfinder','many sessions, one question each','group');
+    N('w1',435,252,270,56,'grilling','','both'); N('w2',435,322,270,56,'prototype','','both'); N('w3',435,392,270,56,'research','','agent');
+    N('sp',790,205,160,90,'to-spec','writes the SPEC','both');
+    N('S',770,365,200,110,'SPEC','the destination:\nwhere we want to get','art');
+    N('tt',1020,375,155,90,'to-tickets','splits the SPEC','agent');
+    N('ap',1020,205,155,90,'Plan approval','Architect','human');
+    N('T',990,35,185,110,'Tickets','the journey:\nthe steps to get there','art');
     E(['i.r','g.l']); E(['g.t',[275,90],'gd.l'],{label:'simple',at:[285,150],anchor:'start'});
-    E(['g.b',[275,390],[410,390]],{label:'complex',at:[285,350],anchor:'start'});
-    E(['gd.r',[875,90],'sp.t']); E([[730,250],'sp.l']); E(['sp.r','tt.l']); E(['tt.b','ap.t']);
+    E(['g.b',[275,400],[410,400]],{label:'complex',at:[285,355],anchor:'start'});
+    E(['gd.r',[870,90],'sp.t']); E([[730,250],'sp.l']); E(['sp.b','S.t']); E(['S.r','tt.l']); E(['tt.t','ap.b']); E(['ap.t',[1097.5,145]]);
   }},
-{ tab:'Tickets to PR', h:'4. From tickets to a merged PR', q:'How do agents build it, one ticket at a time or a whole spec at once?', H:600, key:['human','agent','svc'],
-  n:'Automated checks (CI) are left off and get their own diagram later.',
+{ tab:'Tickets to PR', h:'4. From tickets to a merged PR', q:'How do agents build it, one ticket at a time or a whole spec at once?', H:640, key:['human','agent','svc'],
+  n:'Tickets that don’t wait for each other run side by side. Automated checks (CI) are left off and get their own diagram later.',
   f(){
     L('Ticket by ticket',30,40,'start');
     N('t',30,70,140,80,'One ticket'); N('im',240,70,170,80,'implement','test first (tdd)','agent'); N('cr',480,70,170,80,'code-review','standards + spec','agent');
     N('pr',720,70,150,80,'pr','one PR per ticket','agent'); N('hr',940,70,160,80,'PR review','Developer','human');
     E(['t.r','im.l']);E(['im.r','cr.l']);E(['cr.r','pr.l']);E(['pr.r','hr.l']);
     E(['cr.b',[565,185],[325,185],'im.b'],{label:'fix',at:[445,203]}); E(['hr.t',[1020,30],[150,30],'t.t:50'],{label:'merge, next ticket',at:[560,24]});
-    out.push('<line x1="30" x2="1170" y1="250" y2="250" stroke="#d0d5dd"/>');
-    L('Whole spec at once (implement-spec)',30,285,'start');
-    N('s',30,390,140,80,'All tickets','of one spec');
-    N('a',240,310,170,64,'implement','ticket A','agent');N('b',240,398,170,64,'implement','ticket B','agent');N('c',240,486,170,64,'implement','ticket C','agent');
-    N('ib',480,390,150,80,'Integration\nbranch','','svc'); N('c2',690,390,160,80,'code-review','the whole change','agent'); N('p2',900,390,110,80,'pr','one PR','agent'); N('h2',1060,390,120,80,'PR review','Developer','human');
-    E(['s.r',[205,430],[205,342],'a.l']);E(['s.r','b.l']);E(['s.r',[205,430],[205,518],'c.l']);
-    E(['a.r',[445,342],[445,430],'ib.l']);E(['b.r','ib.l']);E(['c.r',[445,518],[445,430],'ib.l']);
-    E(['ib.r','c2.l']);E(['c2.r','p2.l']);E(['p2.r','h2.l']); E(['c2.b',[770,515],[555,515],'ib.b'],{label:'fix',at:[662,533]});
+    out.push('<line x1="30" x2="1170" y1="235" y2="235" stroke="#d0d5dd"/>');
+    L('Whole spec at once (implement-spec)',30,270,'start');
+    N('s',30,438,140,80,'Open tickets','of one spec');
+    N('a',240,358,170,64,'implement','ticket A','agent');N('b',240,446,170,64,'implement','ticket B','agent');N('c',240,534,170,64,'implement','ticket C','agent');
+    N('ib',480,438,140,80,'Integration\nbranch','','svc'); N('c2',700,438,160,80,'code-review','the whole change','agent'); N('p2',910,438,100,80,'pr','one PR','agent'); N('h2',1060,438,120,80,'PR review','Developer','human');
+    E(['s.r',[205,478],[205,390],'a.l']);E(['s.r','b.l']);E(['s.r',[205,478],[205,566],'c.l']);
+    E(['a.r',[445,390],[445,478],'ib.l']);E(['b.r','ib.l']);E(['c.r',[445,566],[445,478],'ib.l']);
+    E(['ib.t',[550,322],[100,322],'s.t'],{label:'repeat while there are tickets left',at:[325,314]});
+    E(['ib.r','c2.l'],{label:'all done',at:[658,468]});E(['c2.r','p2.l']);E(['p2.r','h2.l']); E(['c2.b',[780,563],[550,563],'ib.b'],{label:'fix',at:[665,581]});
   }},
-{ tab:'Loops', h:'5. Loops', q:'What repeats, and what makes the factory better?', H:600, key:['both','agent','human','ext'],
-  n:'The work itself is a chain, not a loop. Three loops act on it: the Inner loop inside a run, the Outer loop around the product, and the Learning loop under every step.',
+{ tab:'Loops', h:'5. Loops', q:'What repeats, and what makes the factory better?', H:690, key:['both','agent','ext'],
+  n:'The work is a chain. The Inner loop runs inside Build, the Outer loop goes around the product, and the Learning loop changes the factory itself. improve-codebase-architecture changes the code, not the factory, so it files an ordinary ticket.',
   f(){
-    N('in',40,200,170,110,'Intake','','both'); N('sp',270,200,170,110,'Spec & Plan','','both'); N('bd',500,160,230,190,'','','agent');
-    N('rv',790,200,150,110,'Review','','both'); N('ap',1000,200,170,110,'Running app','used by customers','ext');
-    out.push('<text class="t" text-anchor="middle" x="615" y="186">Build</text>');
-    [['write',226],['Inner loop',272],['check',318]].forEach(([w,y])=>out.push(`<text class="s" text-anchor="middle" x="615" y="${y}">${w}</text>`));
-    curve('M645 221 C705 235 705 300 648 313'); curve('M585 313 C525 300 525 235 582 221');
-    E(['in.r','sp.l']);E(['sp.r',[500,255]]);E([[730,255],'rv.l']);E(['rv.r','ap.l']);
-    E(['ap.t',[1085,70],[125,70],'in.t'],{label:'Outer loop: feedback, bugs and incidents come back as tickets',at:[605,60]});
-    N('ll',40,440,1130,120,'Learning loop','','group');
-    N('l1',250,470,220,64,'Lesson','a ticket','human');N('l2',540,470,250,64,'Fix the factory','a PR a human reviews','both');N('l3',860,470,280,64,'Better skills, checks, rules','in Playbook or Home Repo');
-    E(['l1.r','l2.l']);E(['l2.r','l3.l']);
-    [125,355,615,865,1085].forEach(x=>E([[x,x==615?350:310],[x,440]],{both:1,dash:1}));
-    L('mistakes go down,\nimprovements come back up',485,372);
+    N('in',50,180,160,110,'Intake','','both'); N('sp',270,180,170,110,'Spec & Plan','','both'); N('bd',500,140,230,190,'','','agent');
+    N('rv',790,180,150,110,'Review','','both'); N('ap',1000,180,170,110,'Running app','used by customers','ext');
+    out.push('<text class="t" text-anchor="middle" x="615" y="166">Build</text>');
+    [['write',206],['Inner loop',252],['check',298]].forEach(([w,y])=>out.push(`<text class="s" text-anchor="middle" x="615" y="${y}">${w}</text>`));
+    curve('M645 201 C705 215 705 280 648 293'); curve('M585 293 C525 280 525 215 582 201');
+    E(['in.r','sp.l']);E(['sp.r',[500,235]]);E([[730,235],'rv.l']);E(['rv.r','ap.l']);
+    E(['ap.t',[1085,60],[130,60],'in.t'],{label:'Outer loop: feedback, bugs and incidents come back as tickets',at:[605,50]});
+    N('ll',50,420,1120,140,'Learning loop','','group');
+    N('l1',75,462,250,80,'What went wrong','review comments, failed runs,\nescaped bugs, metrics');
+    N('l2',375,462,190,80,'retro','what would have\nprevented it?','agent');
+    N('l3',615,462,200,80,'Lesson ticket + PR','a human reviews it','both');
+    N('l4',865,462,280,80,'Better factory','skills, checks, standards, docs');
+    E(['l1.r','l2.l']);E(['l2.r','l3.l']);E(['l3.r','l4.l']);
+    [130,355,615,865,1085].forEach(x=>E([[x,x==615?330:290],[x,420]],{both:1,dash:1}));
+    L('mistakes go down,\nimprovements come back up',485,358);
+    N('ar',375,600,440,64,'improve-codebase-architecture','looks for code worth refactoring','agent');
+    E(['ar.l',[20,632],[20,235],'in.l'],{label:'files a ticket',at:[200,622]});
   }},
-{ tab:'Who does what', h:'6. Who does what', q:'When does a ticket need a person, and which Role?', H:500, key:['human','agent','script','ext'],
-  n:'Follow the line: above, the ticket waits for a person; below, the factory has it. A Role is a responsibility, so one person can hold several.',
+{ tab:'Who does what', h:'6. Who does what', q:'When does a ticket need a person, and which Role?', H:540, key:['human','both','agent','script','ext'],
+  n:'Above the line the ticket waits for a person, below it the factory has it. The spec sits on the line: the PM writes it together with an agent. One person can hold several Roles.',
   f(){
-    out.push('<rect x="0" y="0" width="1200" height="235" fill="#fffbf0"/><line x1="0" x2="1200" y1="235" y2="235" stroke="#98a2b3" stroke-dasharray="4 4"/>');
-    L('A person has it',20,30,'start'); L('The factory has it',20,480,'start');
-    N('a',20,90,120,90,'Anyone','files a ticket','human'); N('d',110,300,150,90,'Sort','dedupe,\ninvestigate','agent');
-    N('b',215,90,220,90,'PM','decides: build it?\nthen owns the spec','human'); N('e',390,300,150,90,'Plan','split into tickets','agent');
-    N('c',500,90,160,90,'Architect','approves the plan','human'); N('f',625,300,170,90,'Build','implement,\ncode-review','agent');
-    N('g',735,90,160,90,'Developer','reviews the PR','human'); N('h',860,300,130,90,'Merge','','script');
-    N('i',955,90,100,90,'QA','accepts it','ext'); N('j',1080,90,105,90,'PM','releases it','ext');
-    const z=(p,q)=>E([p,q]);
-    z('a.b','d.t:-30'); z('d.t:40','b.b:-50'); z('b.b:50','e.t:-30'); z('e.t:40','c.b:-30'); z('c.b:40','f.t:-30'); z('f.t:40','g.b:-30'); z('g.b:40','h.t:-20'); z('h.t:30','i.b'); z('i.r','j.l');
+    out.push('<rect x="0" y="0" width="1200" height="260" fill="#fffbf0"/><line x1="0" x2="1200" y1="260" y2="260" stroke="#98a2b3" stroke-dasharray="4 4"/>');
+    L('A person has it',20,30,'start'); L('The factory has it',20,520,'start');
+    N('a',20,60,120,80,'Anyone','files a ticket','human'); N('d',80,380,160,90,'Intake','dedupe, explore,\nreproduce','agent');
+    N('b',225,60,190,80,'PM','decides: build it?','human'); N('sp',270,215,145,90,'Spec','grill, prototype,\nto-spec','both');
+    N('e',410,380,140,90,'Plan','split into tickets','agent');
+    N('c',490,60,160,80,'Architect','approves the plan','human'); N('f',620,380,160,90,'Build','implement,\ncode-review','agent');
+    N('g',735,60,150,80,'Developer','reviews the PR','human'); N('h',860,380,120,90,'Merge','','script');
+    N('i',945,60,105,80,'QA','accepts it','ext'); N('j',1085,60,105,80,'PM','releases it','ext');
+    const z=(p,q,o)=>E([p,q],o);
+    z('a.b','d.t:-30'); z('d.t:30','b.b:-80'); z([342,140],[342,215],{both:1}); z('sp.r','e.t'); z('e.t:45','c.b:-30'); z('c.b:40','f.t:-30'); z('f.t:40','g.b:-30'); z('g.b:40','h.t:-20'); z('h.t:30','i.b'); z('i.r','j.l');
   }},
 ];
 const tabs=document.getElementById('sw'), $=i=>document.getElementById(i); let cur=0;
