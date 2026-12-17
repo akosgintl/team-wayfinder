@@ -57,7 +57,7 @@ function curve(d){ out.push(`<path d="${d}" fill="none" stroke="#475067" stroke-
 
 const D = [
 { tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','both','agent','script','svc','ext'],
-  n:'In chat, people and an agent work together. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; it usually gets done in chat.',
+  n:'In chat, people and an agent work together. On a runner, the agent works alone and only commits; a fixed last step of the run pushes the branch. A Human Task is a ticket assigned to a person; it usually gets done in chat.',
   f(){
     N('ppl',30,62,190,100,'People','work with each other\nand with agents','human');
     N('chat',320,20,220,184,'','','svc'); out.push('<text class="t" text-anchor="middle" x="430" y="44">Chat</text>');
@@ -77,7 +77,7 @@ const D = [
     E(['orc.t:50','trk.b:50'],{label:'new state,\nnext task',at:[838,208],anchor:'start'});
     E(['gr.r','orc.l'],{label:'rules'});
     E(['orc.b',[780,430]],{label:'starts',at:[790,393],anchor:'start'});
-    E(['ag.b',[472.5,620]],{label:'push branch',at:[483,600],anchor:'start'}); E(['sc.b',[752.5,620]],{label:'PR, merge',at:[763,600],anchor:'start'});
+    E([[472.5,570],[472.5,620]],{label:'push branch',at:[483,600],anchor:'start'}); E(['sc.b',[752.5,620]],{label:'PR, merge',at:[763,600],anchor:'start'});
     E(['ppl.b',[125,648],'git.l'],{label:'developers\nreview PRs',at:[137,400],anchor:'start'});
     E(['orc.r',[1010,303]],{dash:1}); E(['run.r',[1010,500]],{dash:1,label:'telemetry'});
   }},
@@ -112,19 +112,19 @@ const D = [
     E(['g.b',[275,400],[410,400]],{label:'complex',at:[285,355],anchor:'start'});
     E(['gd.r',[870,90],'sp.t']); E([[730,250],'sp.l']); E(['sp.b','S.t']); E(['S.r','tt.l']); E(['tt.t','ap.b']); E(['ap.t',[1097.5,145]]);
   }},
-{ tab:'Tickets to PR', h:'4. From tickets to a merged PR', q:'How do agents build it, one ticket at a time or a whole spec at once?', H:640, key:['human','agent','svc'],
-  n:'Tickets that don’t wait for each other run side by side. Automated checks (CI) are left off and get their own diagram later.',
+{ tab:'Tickets to PR', h:'4. From tickets to a merged PR', q:'How do agents build it, one ticket at a time or a whole spec at once?', H:640, key:['human','agent','script','svc'],
+  n:'Tickets that don’t wait for each other run side by side. The agent only commits (and writes the PR text with the pr skill); a script pushes and opens the PR. Automated checks (CI) are left off and get their own diagram later.',
   f(){
     L('Ticket by ticket',30,40,'start');
     N('t',30,70,140,80,'One ticket'); N('im',240,70,170,80,'implement','test first (tdd)','agent'); N('cr',480,70,170,80,'code-review','standards + spec','agent');
-    N('pr',720,70,150,80,'pr','one PR per ticket','agent'); N('hr',940,70,160,80,'PR review','Developer','human');
+    N('pr',720,70,150,80,'Open PR','one PR per ticket','script'); N('hr',940,70,160,80,'PR review','Developer','human');
     E(['t.r','im.l']);E(['im.r','cr.l']);E(['cr.r','pr.l']);E(['pr.r','hr.l']);
     E(['cr.b',[565,185],[325,185],'im.b'],{label:'fix',at:[445,203]}); E(['hr.t',[1020,30],[150,30],'t.t:50'],{label:'merge, next ticket',at:[560,24]});
     out.push('<line x1="30" x2="1170" y1="235" y2="235" stroke="#d0d5dd"/>');
     L('Whole spec at once (implement-spec)',30,270,'start');
     N('s',30,438,140,80,'Open tickets','of one spec');
     N('a',240,358,170,64,'implement','ticket A','agent');N('b',240,446,170,64,'implement','ticket B','agent');N('c',240,534,170,64,'implement','ticket C','agent');
-    N('ib',480,438,140,80,'Integration\nbranch','','svc'); N('c2',700,438,160,80,'code-review','the whole change','agent'); N('p2',910,438,100,80,'pr','one PR','agent'); N('h2',1060,438,120,80,'PR review','Developer','human');
+    N('ib',480,438,140,80,'Integration\nbranch','','svc'); N('c2',700,438,160,80,'code-review','the whole change','agent'); N('p2',910,438,100,80,'Open PR','one PR','script'); N('h2',1060,438,120,80,'PR review','Developer','human');
     E(['s.r',[205,478],[205,390],'a.l']);E(['s.r','b.l']);E(['s.r',[205,478],[205,566],'c.l']);
     E(['a.r',[445,390],[445,478],'ib.l']);E(['b.r','ib.l']);E(['c.r',[445,566],[445,478],'ib.l']);
     E(['ib.t',[550,322],[100,322],'s.t'],{label:'repeat while there are tickets left',at:[325,314]});
