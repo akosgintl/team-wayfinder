@@ -57,11 +57,11 @@ function curve(d){ out.push(`<path d="${d}" fill="none" stroke="#475067" stroke-
 
 const D = [
 { tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','both','agent','script','svc','ext'],
-  n:'In chat, people and an agent work together. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; the work usually happens in chat.',
+  n:'In chat, people and an agent work together. On a runner, the agent works alone. A Human Task is a ticket assigned to a person; it usually gets done in chat.',
   f(){
     N('ppl',30,62,190,100,'People','work with each other\nand with agents','human');
     N('chat',320,20,220,184,'','','svc'); out.push('<text class="t" text-anchor="middle" x="430" y="44">Chat</text>');
-    N('ses',333,56,194,66,'One person + agent','wayfinder, grilling,\ngrill-with-docs','both'); N('ses2',333,128,194,66,'Team + @agent','ask, hand over a job,\ngrill a ticket','both');
+    N('ses',335,60,190,126,'People + @agent','wayfinder, grilling,\ngrill-with-docs,\nprototype, questions','both');
     N('trk',660,62,240,100,'Ticket tracker','every task and its state,\nfor people and agents','svc');
     N('src',1010,62,170,100,'Ticket sources','customer requests,\nbugs, incidents','ext');
     N('gr',320,260,220,86,'Graph','which step\ncomes next');
@@ -71,10 +71,10 @@ const D = [
     N('sc',625,470,255,84,'Script Task','open PR, merge,\npublish tickets','script');
     N('git',320,620,580,56,'Git host','','svc');
     N('obs',1010,260,170,416,'Observability\nplatform','telemetry\nmetrics\ncost\nfactory state','svc');
-    E(['ppl.r','chat.l'],{both:1}); E(['chat.r','trk.l'],{both:1,label:'create, answer,\ndecide',at:[600,76]});
+    E(['ppl.r','chat.l'],{both:1}); E(['chat.r','trk.l'],{both:1}); L('Human Task',600,102); L('answers,\nnew tickets',600,132);
     E(['src.l','trk.r'],{label:'create tickets'});
     E(['trk.b:-50','orc.t:-50'],{label:'ticket changed',at:[720,216],anchor:'end'});
-    E(['orc.t:50','trk.b:50'],{label:'new state,\nHuman Task',at:[838,208],anchor:'start'});
+    E(['orc.t:50','trk.b:50'],{label:'new state,\nnext task',at:[838,208],anchor:'start'});
     E(['gr.r','orc.l'],{label:'rules'});
     E(['orc.b',[780,430]],{label:'starts',at:[790,393],anchor:'start'});
     E(['ag.b',[472.5,620]],{label:'push branch',at:[483,600],anchor:'start'}); E(['sc.b',[752.5,620]],{label:'PR, merge',at:[763,600],anchor:'start'});
@@ -165,17 +165,16 @@ const D = [
     const z=(p,q,o)=>E([p,q],o);
     z('a.b','d.t:-30'); z('d.t:30','b.b:-80'); z([342,140],[342,215],{both:1}); z('sp.r','e.t'); z('e.t:45','c.b:-30'); z('c.b:40','f.t:-30'); z('f.t:40','g.b:-30'); z('g.b:40','h.t:-20'); z('h.t:30','i.b'); z('i.r','j.l');
   }},
-{ tab:'Chat', h:'7. Chat', q:'How do people and agents work together in chat?', H:540, key:['both','svc'],
-  n:'Chat is where the talking happens, the ticket tracker is where the result is kept. So a job handed over in chat becomes a ticket first, and the Orchestrator picks it up from there.',
+{ tab:'Chat', h:'7. Chat', q:'What do people and agents do together in chat?', H:540, key:['both','svc'],
+  n:'Not every conversation is a Human Task: a question or a new idea starts without one. A job handed over in chat becomes a ticket first, and the Orchestrator picks it up from there. The agent’s skills come from the Home Repo, whichever harness it runs in.',
   f(){
-    const rows=[
-      ['One person + agent','a direct channel,\na long conversation','“Let’s work through this idea.”','wayfinder, grilling, grill-with-docs, prototype','SPEC, decisions,\ntickets'],
-      ['Team + @agent','a shared channel,\nthe agent is mentioned','“@agent why did this fail? Please fix it.”','ask a question, or hand over a job','a new ticket,\nif it is a job'],
-      ['Ticket thread','people + @agent\naround one ticket','“@agent grill us on this ticket.”','grill it together, decide, approve','the decision,\non that ticket']];
-    rows.forEach(([t,s,m,u,o],i)=>{ const y=40+i*160;
-      N('r'+i,30,y,220,110,t,s,'both'); N('m'+i,320,y,370,110,m,u);
-      E([`r${i}.r`,`m${i}.l`]); E([`m${i}.r`,[930,y+55]],{label:o,at:[808,y+28]}); });
+    N('p',30,40,220,430,'People + @agent','one person or a team,\nin any channel','both');
     N('tk',930,40,240,430,'Ticket tracker','nothing important\nstays only in chat','svc');
+    [['“@agent let’s work through this ticket.”','Human Task: grill, prototype, write the SPEC','SPEC, decisions'],
+     ['“@agent is this plan good enough?”','Human Task: look at it together, then a person decides','the decision'],
+     ['“@agent why did this fail? Please fix it.”','no task yet: a question, an idea or a new job','a new ticket,\nif it is a job']].forEach(([m,u,o],i)=>{ const y=40+i*160;
+      N('m'+i,320,y,400,110,m,u); const h=i<2;
+      E([[250,y+55],`m${i}.l`]); E([`m${i}.r`,[930,y+55]],{both:h,label:h?'Human Task in,\n'+o+' out':o,at:[825,y+28]}); });
   }},
 ];
 const tabs=document.getElementById('sw'), $=i=>document.getElementById(i); let cur=0;
