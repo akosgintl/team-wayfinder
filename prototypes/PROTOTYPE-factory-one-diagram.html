@@ -2,255 +2,167 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>PROTOTYPE (throwaway): the whole factory on one diagram</title>
+<title>PROTOTYPE (throwaway): the factory in six small diagrams</title>
 <!--
-  PROTOTYPE, throwaway. Ticket: "Prototype: the whole factory on one diagram" (akosgintl/team-wayfinder#47),
-  map: "Software factory: spec for an agile team's Home Repo factory" (#37).
-  Question: what does the whole system look like at a glance?
-  Plan: three structurally different views of the same factory, switchable via ?variant=A|B|C
-  and the floating bar (or ← / →). Open the file by double-click; nothing to install.
-  A = System map (components, slots, repo layers)   B = Item journey (swimlanes: roles × segments)
-  C = Loops, brakes & hill climbing (nested rings)
-  Built only from decisions already on the map; anything marked "?" is a guess to react to.
+  PROTOTYPE, throwaway. Ticket: "Prototype: the whole factory on one diagram" (akosgintl/team-wayfinder#47).
+  Round 2. Round 1 (three dense views) is in this branch's history; the verdict was "too much per diagram".
+  Plan: six diagrams, one question each, switchable via ?d=1..6, the bottom bar, or the arrow keys.
+  Parked on purpose: CI, CD, observability details.
 -->
 <style>
-  :root { --ink:#1d2330; --mut:#667085; --line:#d0d5dd; --bg:#f7f8fa; --acc:#5319e7;
-          --human:#fff4d6; --agent:#e7e0ff; --script:#dff4ea; --slot:#e6f0ff; --fog:#eeeeee; --gate:#ffe1e1; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); padding:24px 24px 90px; }
-  h1 { font-size:20px; margin:0 0 4px; } h2 { font-size:15px; margin:0 0 8px; }
-  .sub { color:var(--mut); margin-bottom:16px; }
-  .variant { display:none; } .variant.on { display:block; }
-  .box { background:#fff; border:1px solid var(--line); border-radius:10px; padding:10px 12px; }
-  .tag { display:inline-block; font-size:11px; padding:1px 6px; border-radius:999px; margin:1px 2px 1px 0; border:1px solid var(--line); background:#fff; white-space:nowrap; }
-  .slot { background:var(--slot); border-color:#9dbcf5; }
-  .human { background:var(--human); } .agent { background:var(--agent); } .script { background:var(--script); }
-  .gate { background:var(--gate); } .fog { background:var(--fog); color:var(--mut); border-style:dashed; }
-  .small { font-size:12px; color:var(--mut); }
-  .legend { display:flex; gap:8px; flex-wrap:wrap; margin:8px 0 16px; }
-  .react { margin-top:18px; border-left:4px solid var(--acc); background:#fff; padding:10px 14px; border-radius:6px; }
-  .react ol { margin:4px 0 0 18px; padding:0; }
-  .arrow { text-align:center; color:var(--mut); font-size:12px; padding:3px 0; }
-
-  /* ---------- A: layered system map ---------- */
-  .A-wrap { display:grid; grid-template-columns: 1fr 230px; gap:14px; }
-  .band { display:grid; grid-template-columns:130px 1fr; gap:10px; align-items:stretch; }
-  .band > .lbl { font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.04em; color:var(--mut); padding-top:10px; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; } .row > .box { flex:1 1 180px; }
-  .rail { display:flex; flex-direction:column; gap:10px; }
-  .layers { display:flex; gap:6px; align-items:stretch; } .layers > .box { flex:1; }
-  .layers .sep { align-self:center; color:var(--mut); }
-
-  /* ---------- B: swimlanes ---------- */
-  .lanes { display:grid; grid-template-columns:110px repeat(5, minmax(150px,1fr)); border:1px solid var(--line); border-radius:10px; overflow:auto; background:#fff; }
-  .lanes > div { border-right:1px solid #eef0f3; border-bottom:1px solid #eef0f3; padding:6px; min-height:44px; }
-  .lanes .hd { background:#f2f0fb; font-weight:600; font-size:12px; }
-  .lanes .ln { background:#fafafa; font-weight:600; font-size:12px; }
-  .node { display:block; border:1px solid var(--line); border-radius:6px; padding:3px 6px; margin:3px 0; font-size:12px; }
-  .node.g { border-radius:2px; transform:skewX(-8deg); }
-  .node b { font-weight:600; }
-
-  /* ---------- C: nested loops ---------- */
-  .C-wrap { display:grid; grid-template-columns: 1fr 300px; gap:14px; }
-  .ring { border:2px solid; border-radius:22px; padding:10px 14px 14px; margin-top:6px; }
-  .ring > .t { font-weight:700; font-size:13px; } .ring > .d { font-size:12px; color:var(--mut); margin-bottom:6px; }
-  .r1 { border-color:#c7b8f5; background:#fcfbff; } .r2 { border-color:#a3d9bd; background:#fbfffd; }
-  .r3 { border-color:#f2c48d; background:#fffdf9; } .r4 { border-color:#9dbcf5; background:#fafcff; }
-  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 8px; font-size:12px; }
-
-  /* ---------- switcher (prototype chrome, not part of the design) ---------- */
-  #sw { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#111; color:#fff; border-radius:999px;
-        padding:6px 10px; display:flex; gap:10px; align-items:center; box-shadow:0 6px 20px rgba(0,0,0,.3); font-size:13px; z-index:9; }
-  #sw button { background:#333; color:#fff; border:0; border-radius:999px; width:30px; height:30px; cursor:pointer; font-size:15px; }
-  #sw .lab { min-width:250px; text-align:center; }
+  body { margin:0; font:15px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif; color:#1d2330; background:#f7f8fa; padding:24px 24px 100px; }
+  main { max-width:1200px; margin:0 auto; }
+  h1 { font-size:22px; margin:0; } .q { color:#475067; margin:2px 0 12px; } .note { color:#475067; max-width:900px; margin:12px 0 0; }
+  svg { width:100%; height:auto; background:#fff; border:1px solid #d0d5dd; border-radius:10px; display:block; }
+  .key { display:flex; gap:16px; flex-wrap:wrap; font-size:13px; color:#475067; margin:0 0 10px; }
+  .key i { display:inline-block; width:14px; height:14px; border-radius:3px; border:1.5px solid; vertical-align:-2px; margin-right:5px; }
+  text { font-family:inherit; fill:#1d2330; } .t { font-weight:650; font-size:16px; } .s { font-size:13px; fill:#475067; }
+  .l { font-size:13px; fill:#344054; paint-order:stroke; stroke:#fff; stroke-width:5px; }
+  #sw { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); background:#111; border-radius:999px; padding:6px; display:flex; gap:4px; box-shadow:0 6px 20px #0005; }
+  #sw button { background:none; color:#fff; border:0; border-radius:999px; padding:7px 13px; cursor:pointer; font:13px inherit; white-space:nowrap; }
+  #sw button.on { background:#fff; color:#111; }
 </style>
 </head>
-<body>
-
-<h1>PROTOTYPE: the whole factory on one diagram</h1>
-<div class="sub">Throwaway. Three views of the <b>same</b> factory, built only from decisions already on the map. Flip with the bar at the bottom or ← / →. Items marked <b>?</b> are guesses to react to.</div>
-<div class="legend">
-  <span class="tag slot">slot (product chosen later)</span>
-  <span class="tag human">Human body</span><span class="tag agent">Agent body</span><span class="tag script">Script body</span>
-  <span class="tag gate">Gate</span><span class="tag fog">fog / not decided yet</span>
-</div>
-
-<!-- =================================================================== A -->
-<section class="variant" data-v="A" data-name="System map: components, slots, repo layers">
-<div class="A-wrap">
- <div>
-  <div class="band"><div class="lbl">People</div>
-   <div class="row">
-    <div class="box human"><b>Roles</b><br>PM · Architect · Developer · QA <span class="small">(+ optional UX, Ops)</span><div class="small">One accountable human Role per stage. Agents are never accountable.</div></div>
-    <div class="box"><b>Chat</b> <span class="tag slot">slot</span><div class="small">Main human interface. Thin bot adapter. <b>Never</b> a home for artifacts.</div></div>
-    <div class="box"><b>Ticket sources</b> <span class="tag slot">slot</span><div class="small">Customer channel, monitor, feedback button → <b>external Entry</b>. Ingress adapter per source.</div></div>
-   </div></div>
-  <div class="arrow">files tickets, comments, approves ↓ &nbsp;&nbsp;&nbsp; ↑ handoff, Stalled, questions</div>
-
-  <div class="band"><div class="lbl">State</div>
-   <div class="row">
-    <div class="box"><b>Ticket tracker</b> <span class="tag slot">slot · system of record</span>
-     <div class="small">Work and its state: map, items, spec, plan, resolutions, labels as triggers, <b>item position + loop counters</b>, Run summaries. Reached only through <code>docs/agents/issue-tracker.md</code> + the tracker operation list.</div></div>
-   </div></div>
-  <div class="arrow">events (org subscription → forwarder fallback → hourly poll) ↓</div>
-
-  <div class="band"><div class="lbl">Control</div>
-   <div class="row">
-    <div class="box"><b>Orchestrator</b> <span class="tag slot">slot</span> <span class="small">one logical per Home Repo</span>
-     <div class="small">Stateless engine: on an event or clock it reads the <b>Graph</b> (YAML in the Home Repo) + the item's state, then takes <b>one step</b>. Evaluates Gates (ordered rules → Default). Enforces dedupe, concurrency cap, waits → <b>Stalled</b> (hourly clock). Never runs commands itself.</div></div>
-   </div></div>
-  <div class="arrow">starts Runs ↓</div>
-
-  <div class="band"><div class="lbl">Execution</div>
-   <div class="row">
-    <div class="box"><b>Runner</b> <span class="tag slot">slot</span><div class="small">Disposable OCI/devcontainer. Clones the Home Repo + only the Child Repos the item touches. One factory bot identity per Home Repo.</div></div>
-    <div class="box agent"><b>Agent Task</b><div class="small"><code>worker.md</code> (OFS shape): harness + model, MCP servers, skills, secret names. <b>Harness adapter</b> per harness → Claude / Codex / Grok. Vendor memory off.</div></div>
-    <div class="box script"><b>Script Task</b><div class="small">Idempotent script file (create PR, merge, publish tickets, checks). The script is the vendor adapter (<code>gh</code> today).</div></div>
-    <div class="box human"><b>Human Task</b><div class="small">Not on a runner: done in tracker/chat, with recommended skills.</div></div>
-   </div></div>
-  <div class="arrow">branches, PRs, check verdicts ↓</div>
-
-  <div class="band"><div class="lbl">Code &amp; knowledge</div>
-   <div>
-    <div class="box" style="margin-bottom:8px"><b>Git host</b> <span class="tag slot">slot · GitHub = justified lock-in behind PR Script adapters</span></div>
-    <div class="layers">
-     <div class="box"><b>Playbook</b> <span class="small">pinned version</span><div class="small">Factory glossary, skills, adapters, task definitions, DoD, general + per-stack coding standards and config packages. Built by its own factory.</div></div>
-     <div class="sep">→</div>
-     <div class="box"><b>Home Repo</b> <span class="small">1 per client/product</span><div class="small">Graph, Child Repo manifest (+ stack), ADRs, product glossary, Docs, research &amp; prototype branches.</div></div>
-     <div class="sep">→</div>
-     <div class="box"><b>Child Repos</b> + <b>e2e</b> <span class="small">(QA-owned)</span><div class="small">Code; Quick/Full check entry points; Full check CI + its secrets; branch protection; CODEOWNERS. No agent workflows.</div></div>
-    </div>
-   </div></div>
-  <div class="arrow">merged ↓</div>
-
-  <div class="band"><div class="lbl">Delivery</div>
-   <div class="row">
-    <div class="box fog"><b>Test environment</b> <span class="tag slot">slot</span><div class="small">Durable, human-first. Part iii.</div></div>
-    <div class="box fog"><b>Deploy platform</b> <span class="tag slot">slot</span><div class="small">Environments, preview, release, rollback. Part iii.</div></div>
-    <div class="box fog"><b>Deployed app</b><div class="small">→ feeds ticket sources (Outer loop) ↺</div></div>
-   </div></div>
- </div>
-
- <div class="rail">
-  <div class="box"><b>Observability platform</b> <span class="tag slot">slot</span><div class="small">OpenTelemetry required. Every Run → raw traces stay here. Only the Run summary counts.</div></div>
-  <div class="box"><b>Measurement</b><div class="small">Run summary (outcome, size, touchpoints, rounds vs caps, cost, time, harness+model, Task version, trace link) → tracker. Aggregated per <b>Task version</b> &amp; <b>Gate rule</b>, never per person. Reviewed at the sprint retro.</div></div>
-  <div class="box"><b>Five homes for artifacts</b><div class="small">tracker · repo · PR · unmerged branch · temp.<br>Never: chat, vendor memory.</div></div>
-  <div class="box"><b>Vendor seams</b><div class="small">AGENTS.md · Agent Skills · MCP · OFS · OpenTelemetry · OCI · webhooks. Swap = adapter/config only; harness/model swap = new Task version, gated by evals.</div></div>
- </div>
-</div>
-<div class="react"><b>React to this view:</b><ol>
- <li>Is "Chat" in the right place, next to the Roles, above the tracker? Or does it belong beside the tracker as an equal surface?</li>
- <li>Should the Human Task sit under Execution at all, given it never runs on a runner?</li>
- <li>Is the right rail (observability, measurement) what you'd expect to see "at a glance", or noise here?</li>
-</ol></div>
-</section>
-
-<!-- =================================================================== B -->
-<section class="variant" data-v="B" data-name="Item journey: roles × segments">
-<div class="small" style="margin-bottom:8px">One item, left to right. Rows are who does the work; columns are the Segments. Every failure → <b>stop → handoff</b> to the accountable Role; expired waits → <b>Stalled</b>. Caps: 3 implement↔review rounds, 3 CI fixes.</div>
-<div class="lanes">
- <div class="hd"></div><div class="hd">Intake</div><div class="hd">Spec &amp; Plan</div><div class="hd">Build: per ticket (child items, in parallel)</div><div class="hd">Build: parent (after every child closed)</div><div class="hd">Delivery <span class="small">(Part iii placeholder)</span></div>
-
- <div class="ln">Entry</div>
- <div><span class="node">Internal: create / reopen / activate</span><span class="node">External: ticket source</span></div>
- <div></div><div></div><div></div><div></div>
-
- <div class="ln">PM</div>
- <div><span class="node gate g"><b>◆ triage decision</b><br>Bug · CR · Feature · Question</span><span class="small">Question → answer &amp; close</span></div>
- <div><span class="node human"><b>spec</b><br><span class="small">wayfinder, grill, prototype, to-spec</span></span></div>
- <div></div><div></div><div></div>
-
- <div class="ln">Architect</div>
- <div></div>
- <div><span class="node gate g"><b>◆ plan approval</b></span></div>
- <div></div><div></div><div></div>
-
- <div class="ln">Developer</div>
- <div></div><div></div>
- <div><span class="small">handoff target when caps hit ?</span></div>
- <div><span class="node gate g"><b>◆ PR review</b><br><span class="small">one decision over all [i/N] PRs</span></span></div>
- <div></div>
-
- <div class="ln">QA</div>
- <div></div><div><span class="small">feature AC in the spec ?</span></div><div></div>
- <div><span class="small">owns <code>e2e</code> Child Repo</span></div>
- <div><span class="node fog">acceptance test</span></div>
-
- <div class="ln">Agent</div>
- <div><span class="node agent"><b>dedupe</b> <span class="small">(batch)</span></span><span class="node agent"><b>investigate</b></span></div>
- <div><span class="node agent"><b>plan</b><br><span class="small">tickets, Child Repos, Merge order</span></span></div>
- <div><span class="node agent"><b>implement</b><br><span class="small">Inner loop; Quick check as backpressure</span></span><span class="node agent"><b>fix</b> ↺ ≤3</span></div>
- <div><span class="node agent"><b>agentic review</b></span><span class="node agent"><b>fix</b> ↺ ≤3 rounds / ≤3 CI</span></div>
- <div></div>
-
- <div class="ln">Script</div>
- <div></div>
- <div><span class="node script"><b>publish tickets</b> → child items</span></div>
- <div><span class="node script"><b>Quick check</b></span><span class="node gate g">◆ pass?</span><span class="node script"><b>merge to integration</b></span></div>
- <div><span class="node script"><b>create PR</b> (per repo)</span><span class="node script"><b>Full check</b> <span class="small">(Child Repo CI verdict)</span></span><span class="node gate g">◆ green? / ◆ review verdict</span><span class="node script"><b>merge</b> <span class="small">in Merge order</span></span></div>
- <div><span class="node fog">deploy · release · rollback</span></div>
-</div>
-<div class="react"><b>React to this view:</b><ol>
- <li>Does each Segment have exactly one accountable Role here (PM, PM/Architect, Developer, Developer, QA?), and is that the mapping you meant?</li>
- <li>Gates sit in the row of the human who decides. Is that clearer than drawing them on the arrows?</li>
- <li>Does the child/parent split of Build read naturally, or should children be drawn as a stack inside one column?</li>
-</ol></div>
-</section>
-
-<!-- =================================================================== C -->
-<section class="variant" data-v="C" data-name="Loops, brakes &amp; hill climbing">
-<div class="C-wrap">
- <div>
-  <div class="ring r4"><div class="t">Outer loop: deployed app → ticket sources → tracker</div>
-   <div class="d">Human re-entry: triage decision (PM). Part iii closes this ring.</div>
-   <div class="ring r3"><div class="t">Learning loop: findings &amp; escapes → lesson ticket → fix-the-factory PR</div>
-    <div class="d">Factory self-change is <b>always human-reviewed</b>. New Task version → gated by <b>evals</b>. Loosening needs evidence (shadow mode → evidenced PR); anyone may tighten at once.</div>
-    <div class="ring r2"><div class="t">Run chain: Runs trigger Runs</div>
-     <div class="d">implement → Quick check → merge to integration → create PR → Full check → agentic review → PR review → merge. Caps: 3 implement↔review rounds, 3 CI fixes → stop → handoff.</div>
-     <div class="ring r1"><div class="t">Inner loop: the agent inside one Run</div>
-      <div class="d">edit → Quick check (backpressure) → edit … within the Run's budget.</div>
-     </div>
-    </div>
-   </div>
-  </div>
- </div>
- <div class="rail">
-  <div class="box"><b>Brakes</b> <span class="small">(act in output Gates)</span><div class="kv">
-   <span class="tag script">checks</span><span>Quick, Full: deterministic</span>
-   <span class="tag agent">agentic review</span><span>reads the diff cold vs spec + standards</span>
-   <span class="tag human">human review</span><span>one per PR set; findings become lessons</span></div></div>
-  <div class="box"><b>Limits</b><div class="small">retry once on infra failure · budget · concurrency cap · round caps · wait limits → Stalled · stop switch · (throttle: roadmap)</div></div>
-  <div class="box"><b>Gates: "a human decides, unless …"</b><div class="small">Ordered rules over named facts, first match wins, then the Default. Every rule starts human. An "unless" rule is earned by metrics, not declared.</div></div>
-  <div class="box"><b>Hill climbing</b><div class="small">Run summary → per Task version &amp; Gate rule: merge rate, time to merge, cost, touchpoints, <b>override rate</b>, <b>escapes</b> → sprint retro → loosen (evidence) / tighten (now).</div></div>
- </div>
-</div>
-<div class="react"><b>React to this view:</b><ol>
- <li>Is the nesting right? The Learning loop wraps the Run chain because its PRs go through the same chain. Or is it a sibling?</li>
- <li>Is this view (trust and brakes) more "the factory" to you than the components in A?</li>
- <li>Should the spec open with this picture, with A and B as zoom-ins?</li>
-</ol></div>
-</section>
-
-<div id="sw"><button id="prev" title="previous (←)">‹</button><span class="lab" id="lab"></span><button id="next" title="next (→)">›</button></div>
-
+<body><main>
+  <h1 id="h"></h1><div class="q" id="q"></div>
+  <div class="key" id="key"></div>
+  <div id="c"></div>
+  <p class="note" id="n"></p>
+</main><div id="sw"></div>
 <script>
-  const vs = [...document.querySelectorAll('.variant')];
-  const keys = vs.map(v => v.dataset.v);
-  function show(k) {
-    if (!keys.includes(k)) k = keys[0];
-    vs.forEach(v => v.classList.toggle('on', v.dataset.v === k));
-    const v = vs.find(v => v.dataset.v === k);
-    document.getElementById('lab').innerHTML = k + ' (' + v.dataset.name + ')';
-    const u = new URL(location.href); u.searchParams.set('variant', k); history.replaceState(null, '', u);
-  }
-  function step(d) { const i = keys.indexOf(new URL(location.href).searchParams.get('variant') || keys[0]); show(keys[(i + d + keys.length) % keys.length]); }
-  document.getElementById('prev').onclick = () => step(-1);
-  document.getElementById('next').onclick = () => step(1);
-  addEventListener('keydown', e => {
-    if (e.target.closest('input,textarea,[contenteditable]')) return;
-    if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1);
-  });
-  show(new URL(location.href).searchParams.get('variant') || 'A');
-</script>
-</body>
-</html>
+const COL = { human:['#fff4d6','#d9a520'], agent:['#ebe5ff','#7a5af0'], both:['#fff4d6','#7a5af0'], script:['#dff4ea','#2f9e6b'],
+  svc:['#e8f1ff','#4a80d4'], plain:['#ffffff','#98a2b3'], ext:['#f4f4f5','#98a2b3'], fog:['#f4f4f5','#98a2b3'], group:['#fbfbfd','#c3c9d4'], gate:['#fff4d6','#d9a520'] };
+const KEYTXT = { human:'a human does it', both:'a human with an agent', agent:'an agent alone (AFK)', script:'a script, no model', svc:'a service', ext:'outside the factory, or not designed yet' };
+let B, out;
+// node: id, x, y, w, h, title, sub (\n = new line), kind
+function N(id,x,y,w,h,title,sub='',k='plain'){
+  B[id]={x,y,w,h}; const [f,s]=COL[k], d=(k=='ext'||k=='fog'||k=='group')?'stroke-dasharray="6 5"':'';
+  out.push(k=='gate' ? `<path d="M${x+w/2} ${y}L${x+w} ${y+h/2}L${x+w/2} ${y+h}L${x} ${y+h/2}Z" fill="${f}" stroke="${s}" stroke-width="1.6"/>`
+    : `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${f}" stroke="${s}" stroke-width="1.6" ${d}/>`);
+  const T=title?title.split('\n'):[], S=sub?sub.split('\n'):[];
+  if(k=='group'){ out.push(`<text class="t" x="${x+16}" y="${y+26}">${title}</text>`); S.forEach((l,i)=>out.push(`<text class="s" x="${x+16}" y="${y+46+i*17}">${l}</text>`)); return; }
+  let cy=y+h/2-(T.length*20+S.length*17)/2+15;
+  T.forEach(l=>{out.push(`<text class="t" text-anchor="middle" x="${x+w/2}" y="${cy}">${l}</text>`);cy+=20});
+  S.forEach(l=>{out.push(`<text class="s" text-anchor="middle" x="${x+w/2}" y="${cy-1}">${l}</text>`);cy+=17});
+}
+// anchor "id.side[:offset]" with side l r t b
+function P(a){ if(Array.isArray(a))return a; const [p,o=0]=a.split(':'),[i,s]=p.split('.'),b=B[i],f=+o;
+  return {l:[b.x,b.y+b.h/2+f],r:[b.x+b.w,b.y+b.h/2+f],t:[b.x+b.w/2+f,b.y],b:[b.x+b.w/2+f,b.y+b.h]}[s]; }
+// edge through points; o: label, at [x,y], dash, both, anchor
+function E(pts,o={}){ const p=pts.map(P);
+  out.push(`<path d="M${p.map(q=>q.join(' ')).join('L')}" fill="none" stroke="#475067" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)" ${o.both?'marker-start="url(#a)"':''} ${o.dash?'stroke-dasharray="5 5"':''}/>`);
+  if(o.label){ const at=o.at||[(p[0][0]+p[1][0])/2,(p[0][1]+p[1][1])/2-8]; L(o.label,at[0],at[1],o.anchor||'middle'); } }
+function L(t,x,y,a='middle'){ t.split('\n').forEach((l,i)=>out.push(`<text class="l" text-anchor="${a}" x="${x}" y="${y+i*17}">${l}</text>`)); }
+function curve(d){ out.push(`<path d="${d}" fill="none" stroke="#475067" stroke-width="1.6" marker-end="url(#a)"/>`); }
+
+const D = [
+{ tab:'Overview', h:'1. Overview', q:'What are the parts, and who talks to whom?', H:700, key:['human','agent','script','svc','ext'],
+  n:'A Human Task is a ticket assigned to a person, so it lives in the tracker and not on a runner. The Orchestrator only decides and starts things: the push is the Agent Task’s last step, and the PR is opened by a Script Task.',
+  f(){
+    N('ppl',30,50,190,100,'People','work with each other\nand with agents','human');
+    N('chat',330,50,190,100,'Chat','where people\nget their work done','svc');
+    N('trk',640,50,240,100,'Ticket tracker','every task and its state,\nfor people and agents','svc');
+    N('src',1000,50,180,100,'Ticket sources','customer requests,\nbugs, incidents','ext');
+    N('gr',330,250,190,90,'Graph','which step\ncomes next');
+    N('orc',640,250,240,90,'Orchestrator','watches tickets,\ntakes the next step','svc');
+    N('run',330,430,550,140,'Runner','','group');
+    N('ag',350,470,250,84,'Agent Task','research, prototype,\nimplement, code-review','agent');
+    N('sc',620,470,240,84,'Script Task','open PR, merge,\npublish tickets','script');
+    N('git',330,620,550,56,'Git host','','svc');
+    N('obs',1000,250,180,426,'Observability\nplatform','telemetry\nmetrics\ncost\nfactory state','svc');
+    E(['ppl.r','chat.l'],{both:1}); E(['chat.r','trk.l'],{both:1,label:'create, answer,\ndecide',at:[580,72]});
+    E(['src.l','trk.r'],{label:'create tickets'});
+    E(['trk.b:-50','orc.t:-50'],{label:'ticket changed',at:[682,205],anchor:'end'});
+    E(['orc.t:50','trk.b:50'],{label:'new state,\nHuman Task',at:[818,197],anchor:'start'});
+    E(['gr.r','orc.l'],{label:'rules'});
+    E(['orc.b',[760,430]],{label:'starts',at:[770,390],anchor:'start'});
+    E(['ag.b',[475,620]],{label:'push branch',at:[485,600],anchor:'start'}); E(['sc.b',[740,620]],{label:'PR, merge',at:[750,600],anchor:'start'});
+    E(['ppl.b',[125,648],'git.l'],{label:'developers\nreview PRs',at:[137,400],anchor:'start'});
+    E(['orc.r',[1000,295]],{dash:1}); E(['run.r',[1000,500]],{dash:1,label:'telemetry'});
+  }},
+{ tab:'Workspace', h:'2. Workspace', q:'What lives in which repo?', H:610, key:[],
+  n:'The same folder layout on a laptop and on a runner. A run clones the Home Repo first, then only the Child Repos its ticket touches.',
+  f(){
+    N('pb',30,60,270,250,'Playbook','the same for every client\n\nskills\ntask definitions\ncoding standards\nfactory glossary\nadapters','svc');
+    N('hr',440,40,730,410,'Home Repo','one per client or product','group');
+    N('own',465,120,270,300,'Only this product','\ngraph\nproduct glossary\nADRs and docs\nlist of Child Repos');
+    N('rp',770,120,375,300,'repos/','the code, and what only runs there; each its own git clone','group');
+    N('c1',795,190,325,60,'Child Repo: backend','code','svc'); N('c2',795,262,325,60,'Child Repo: frontend','code','svc'); N('c3',795,334,325,60,'Child Repo: e2e','cross-repo tests','svc');
+    N('h2',440,500,730,70,'Another client’s Home Repo','same Playbook, its own content','ext');
+    E(['pb.r',[440,185]],{label:'pinned version',at:[370,175]});
+    E(['pb.b',[165,535],'h2.l'],{label:'pinned version',at:[300,525]});
+    E([[735,270],[770,270]]);
+  }},
+{ tab:'Idea to tickets', h:'3. From idea to tickets', q:'How does an idea become work an agent can pick up?', H:500, key:['human','both','agent'],
+  n:'Names are the skills that do the step. A small bug can skip the spec: its triage report is enough to go straight to to-tickets.',
+  f(){
+    N('i',20,205,130,90,'Ticket','idea, bug,\nrequest');
+    N('g',190,180,170,140,'How\nclear is it?','','gate');
+    N('gd',430,50,280,80,'grill-with-docs','one conversation settles it','both');
+    N('wf',410,190,320,275,'wayfinder','many sessions, one question each','group');
+    N('w1',435,252,270,52,'grilling','','both'); N('w2',435,318,270,52,'prototype','','both'); N('w3',435,384,270,52,'research','','agent');
+    N('sp',800,205,150,90,'to-spec','one spec','both');
+    N('tt',1010,205,165,90,'to-tickets','small tickets with\nblocking links','agent');
+    N('ap',1010,370,165,80,'Plan approval','Architect','human');
+    E(['i.r','g.l']); E(['g.t',[275,90],'gd.l'],{label:'simple',at:[285,150],anchor:'start'});
+    E(['g.b',[275,390],[410,390]],{label:'complex',at:[285,350],anchor:'start'});
+    E(['gd.r',[875,90],'sp.t']); E([[730,250],'sp.l']); E(['sp.r','tt.l']); E(['tt.b','ap.t']);
+  }},
+{ tab:'Tickets to PR', h:'4. From tickets to a merged PR', q:'How do agents build it, one ticket at a time or a whole spec at once?', H:600, key:['human','agent','svc'],
+  n:'Automated checks (CI) are left off and get their own diagram later.',
+  f(){
+    L('Ticket by ticket',30,40,'start');
+    N('t',30,70,140,80,'One ticket'); N('im',240,70,170,80,'implement','test first (tdd)','agent'); N('cr',480,70,170,80,'code-review','standards + spec','agent');
+    N('pr',720,70,150,80,'pr','one PR per ticket','agent'); N('hr',940,70,160,80,'PR review','Developer','human');
+    E(['t.r','im.l']);E(['im.r','cr.l']);E(['cr.r','pr.l']);E(['pr.r','hr.l']);
+    E(['cr.b',[565,185],[325,185],'im.b'],{label:'fix',at:[445,203]}); E(['hr.t',[1020,30],[150,30],'t.t:50'],{label:'merge, next ticket',at:[560,24]});
+    out.push('<line x1="30" x2="1170" y1="250" y2="250" stroke="#d0d5dd"/>');
+    L('Whole spec at once (implement-spec)',30,285,'start');
+    N('s',30,390,140,80,'All tickets','of one spec');
+    N('a',240,310,170,64,'implement','ticket A','agent');N('b',240,398,170,64,'implement','ticket B','agent');N('c',240,486,170,64,'implement','ticket C','agent');
+    N('ib',480,390,150,80,'Integration\nbranch','','svc'); N('c2',690,390,160,80,'code-review','the whole change','agent'); N('p2',900,390,110,80,'pr','one PR','agent'); N('h2',1060,390,120,80,'PR review','Developer','human');
+    E(['s.r',[205,430],[205,342],'a.l']);E(['s.r','b.l']);E(['s.r',[205,430],[205,518],'c.l']);
+    E(['a.r',[445,342],[445,430],'ib.l']);E(['b.r','ib.l']);E(['c.r',[445,518],[445,430],'ib.l']);
+    E(['ib.r','c2.l']);E(['c2.r','p2.l']);E(['p2.r','h2.l']); E(['c2.b',[770,515],[555,515],'ib.b'],{label:'fix',at:[662,533]});
+  }},
+{ tab:'Loops', h:'5. Loops', q:'What repeats, and what makes the factory better?', H:600, key:['both','agent','human','ext'],
+  n:'The work itself is a chain, not a loop. Three loops act on it: the Inner loop inside a run, the Outer loop around the product, and the Learning loop under every step.',
+  f(){
+    N('in',40,200,170,110,'Intake','','both'); N('sp',270,200,170,110,'Spec & Plan','','both'); N('bd',500,160,230,190,'','','agent');
+    N('rv',790,200,150,110,'Review','','both'); N('ap',1000,200,170,110,'Running app','used by customers','ext');
+    out.push('<text class="t" text-anchor="middle" x="615" y="186">Build</text>');
+    [['write',226],['Inner loop',272],['check',318]].forEach(([w,y])=>out.push(`<text class="s" text-anchor="middle" x="615" y="${y}">${w}</text>`));
+    curve('M645 221 C705 235 705 300 648 313'); curve('M585 313 C525 300 525 235 582 221');
+    E(['in.r','sp.l']);E(['sp.r',[500,255]]);E([[730,255],'rv.l']);E(['rv.r','ap.l']);
+    E(['ap.t',[1085,70],[125,70],'in.t'],{label:'Outer loop: feedback, bugs and incidents come back as tickets',at:[605,60]});
+    N('ll',40,440,1130,120,'Learning loop','','group');
+    N('l1',250,470,220,64,'Lesson','a ticket','human');N('l2',540,470,250,64,'Fix the factory','a PR a human reviews','both');N('l3',860,470,280,64,'Better skills, checks, rules','in Playbook or Home Repo');
+    E(['l1.r','l2.l']);E(['l2.r','l3.l']);
+    [125,355,615,865,1085].forEach(x=>E([[x,x==615?350:310],[x,440]],{both:1,dash:1}));
+    L('mistakes go down,\nimprovements come back up',485,372);
+  }},
+{ tab:'Who does what', h:'6. Who does what', q:'When does a ticket need a person, and which Role?', H:500, key:['human','agent','script','ext'],
+  n:'Follow the line: above, the ticket waits for a person; below, the factory has it. A Role is a responsibility, so one person can hold several.',
+  f(){
+    out.push('<rect x="0" y="0" width="1200" height="235" fill="#fffbf0"/><line x1="0" x2="1200" y1="235" y2="235" stroke="#98a2b3" stroke-dasharray="4 4"/>');
+    L('A person has it',20,30,'start'); L('The factory has it',20,480,'start');
+    N('a',20,90,120,90,'Anyone','files a ticket','human'); N('d',110,300,150,90,'Sort','dedupe,\ninvestigate','agent');
+    N('b',215,90,220,90,'PM','decides: build it?\nthen owns the spec','human'); N('e',390,300,150,90,'Plan','split into tickets','agent');
+    N('c',500,90,160,90,'Architect','approves the plan','human'); N('f',625,300,170,90,'Build','implement,\ncode-review','agent');
+    N('g',735,90,160,90,'Developer','reviews the PR','human'); N('h',860,300,130,90,'Merge','','script');
+    N('i',955,90,100,90,'QA','accepts it','ext'); N('j',1080,90,105,90,'PM','releases it','ext');
+    const z=(p,q)=>E([p,q]);
+    z('a.b','d.t:-30'); z('d.t:40','b.b:-50'); z('b.b:50','e.t:-30'); z('e.t:40','c.b:-30'); z('c.b:40','f.t:-30'); z('f.t:40','g.b:-30'); z('g.b:40','h.t:-20'); z('h.t:30','i.b'); z('i.r','j.l');
+  }},
+];
+const tabs=document.getElementById('sw'), $=i=>document.getElementById(i); let cur=0;
+function show(i,first){ cur=(i+D.length)%D.length; const d=D[cur]; B={}; out=[]; d.f();
+  $('h').textContent=d.h; $('q').textContent=d.q; $('n').textContent=d.n;
+  $('key').innerHTML=d.key.map(k=>`<span><i style="background:${COL[k][0]};border-color:${COL[k][1]};${k=='ext'?'border-style:dashed':''}"></i>${KEYTXT[k]}</span>`).join('');
+  $('c').innerHTML=`<svg viewBox="0 0 1200 ${d.H}" role="img" aria-label="${d.h}"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#475067"/></marker></defs>${out.join('')}</svg>`;
+  [...tabs.children].forEach((b,j)=>b.classList.toggle('on',j==cur));
+  if(first)return; const u=new URL(location.href); u.search='?d='+(cur+1); try{history.replaceState(null,'',u)}catch(e){} }
+D.forEach((d,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+d.tab;b.onclick=()=>show(i);tabs.append(b)});
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')show(cur+1);if(e.key=='ArrowLeft')show(cur-1)});
+show((+new URL(location.href).searchParams.get('d')||1)-1,true);
+</script></body></html>
